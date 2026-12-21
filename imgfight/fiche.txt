@@ -1,0 +1,240 @@
+# Fiche d'Image Fight pour le frontal d'ArcRecomp (phase I5, FRONTAL.md). Des données seulement : aucun octet de ROM.
+# Elle est compilée dans l'exécutable (ports/sdl/construire.sh). Format : frontal/include/frontal/fiche.h. Les adresses
+# sont celles du bus du V30 (la RAM de travail de la M72 est en 0xA0000). Image Fight n'a pas de décompilation :
+# chaque adresse est relevée dans MAME ou dans notre rejeu (égal à MAME), et chaque recette vérifiée contre MAME.
+
+[jeu]
+nom = Image Fight
+annee = 1988
+editeur = Irem
+
+[boutons]
+# bouton = clé (réglages) | texte français | texte anglais. Les clés vont par position (bouton_a, bouton_b, bouton_c), les mêmes
+# dans les quatre jeux de la collection Irem : leurs touches y sont communes (sa décision du 2026-12-18).
+bouton1 = bouton_a | Tir | Fire
+bouton2 = bouton_b | Pod (lancer, rappeler) | Pod (launch, recall)
+
+[lieu]
+# Où en est la partie, pour nommer une sauvegarde (adresses relevées le 2026-12-14 dans notre rejeu, égal à MAME, sur
+# partie, aleatoire et demo : états pris à des trames choisies et journaux de --memoire). Le numéro du stage est en
+# 0xA333A (1 à 8 ; des copies en 0xA0002 et 0xA32F8, la première lue ici : voir [succes]) : il passe à 9 (premier tour) ou 10 (second tour) entre les stages 5
+# et 6, et à 11 après le stage 8 (images de fin), valeurs que le nom d'une sauvegarde montre telles quelles. Le tour est
+# en 0xA3339 : 0 au premier, 1 au second (le jeu reprend au stage 1 après le stage 8, vers la trame 97 730 de « partie »).
+# Pas de « niveaux_par_tour » : le numéro du stage repart de 1 à chaque tour.
+niveau = 0xA0002:1
+tour = 0xA3339:1
+
+[infos]
+# Les valeurs de la partie (infos.h), relevées dans notre rejeu (égal à MAME) le 2026-12-14.
+# Une partie est en cours quand 0xA33DC vaut 0 : le jeu y pose 0xF0 dans la démonstration et sur l'écran du crédit
+# (de la trame 1 227 au départ pressé de « partie », trame 3 111, puis de nouveau de la trame 191 789, quand la
+# démonstration revient après la fin du jeu), et 0 pendant toute la partie, game over et CONTINUE compris (aleatoire,
+# trames 3 111 à 16 000). Limite : 0xA33DC vaut aussi 0 pendant le démarrage (test de la carte, jusqu'à la trame 1 225).
+partie = 0xA33DC:1 = 0
+# Le score du joueur 1, en BCD, octet de poids faible en tête, quatre octets à partir de 0xA332D : le premier vaut toujours
+# 0 (les deux zéros que le bandeau ajoute à droite), le nombre lu est donc celui du bandeau (relevé sur 8 images de
+# « partie » : « 100 » à la trame 4 000, « 2500 » à 6 000, « 27100 » à 11 900, « 31000 » à 16 000). Il repart de 0 à
+# chaque nouvelle partie. (0xA3349 et 0xA334C sont d'autres compteurs, remis à zéro à chaque stage : pas le score.)
+score = 0xA332D:4 bcd
+# Les vaisseaux restants : 3 au départ (DIP « Vies »), 0 au game over ; c'est le nombre d'icônes du bandeau (3 à la
+# trame 4 000, mêmes images). La démonstration en a 1.
+vies = 0xA333C:1
+# La borne ralentit (0xA33CE non nul : la réentrée de la trame, le témoin des ralentissements d'I4).
+ralenti = 0xA33CE:1
+# La vitesse du vaisseau : la case allumée du bandeau, 0 à 3 (voir [entrainement]).
+vitesse = 0xA0060:1
+
+[scores]
+# Le tableau des meilleurs scores, en RAM (relevé le 2026-12-14 : le jeu l'écrit en recopiant la ROM pendant la trame
+# 483, avant le VBLANK 484, et y insère une fiche à la fin d'une partie qui se classe, vu sur « partie ») : dix fiches de
+# 4 octets en 0xA334F (le score en BCD sur 3 octets, poids faible en tête, puis le dernier stage atteint), suivies de dix
+# noms de 8 lettres (0xA3377 à 0xA33C6). Le frontal remet le tableau gardé au VBLANK ci-dessous, une fois la recopie
+# faite et avant tout affichage (le classement s'affiche vers la trame 19 500).
+debut = 0xA334F
+taille = 120
+trame = 486
+
+[entrainement]
+# Ce que l'entraînement pose dans la mémoire du jeu (relevé le 2026-12-14 dans notre rejeu, égal à MAME). Au démarrage,
+# le test de la carte et la poignée de main du 8751 écrivent de tout : rien ne compte avant le VBLANK 600.
+# La partie commence quand le jeu pose le stage 1 en 0xA333A (VBLANK 3 110 de « partie ») alors que 0xA3417 vaut 0 : ce
+# drapeau est à 1 dans la démonstration, qui passe aussi par le stage 1, et à 0 dès qu'une pièce est mise. Le jeu construit
+# le stage dans les trames qui suivent : écrire le stage au VBLANK 3 111 le rate (un autre décor), 3 110 le prend (le
+# stage 3 s'affiche, comme avec ses copies 0xA0002 et 0xA32F8, que le jeu remet lui-même).
+apres = 600
+debut_partie = 0xA333A:1 = 1 si 0xA3417:1 = 0
+# Le vaisseau entre en jeu (départ et chaque réapparition) quand 0xA33DD passe à 0 (0xFF : hors jeu) ; la démonstration a
+# la sienne (0xA33DC vaut 0xF0).
+en_jeu = 0xA33DD:1 = 0 si 0xA33DC:1 = 0
+# Le stage de départ (1 à 8) ; la valeur est celle du bandeau. Chaque stage commence à son début : Image Fight n'a pas de
+# point de reprise propre.
+choix = niveau | partie | 0xA333A:1 | Départ | Start | 1=niveau 1/stage 1, 2=niveau 2/stage 2, 3=niveau 3/stage 3, 4=niveau 4/stage 4, 5=niveau 5/stage 5, 6=niveau 6/stage 6, 7=niveau 7/stage 7, 8=niveau 8/stage 8
+# Le tour (0xA3339 : 1 au second tour, que le jeu règle plus dur ; ses copies 0xA3334, 0xA32F7 et 0xA32F2 n'y changent
+# rien : images égales avec et sans elles).
+choix = tour | partie | 0xA3339:1 | Tour | Loop | 0=premier/first, 1=second/second
+# La vitesse : le cran du vaisseau, la case allumée du bandeau (0xA0060 : 0 à 3, case 1 à 4 ; relevé sur 8 images).
+choix = vitesse | en_jeu | 0xA0060:1 | Vitesse | Speed | 0=1, 1=2, 2=3, 3=4
+# Vies infinies : le compteur du bandeau (0xA333C) tenu à 3 pendant la partie (le jeu y garde son compte intérieur,
+# 0xA32FA, à 3 : aucune fin de partie en 16 000 trames d'« aleatoire »).
+vies = 0xA333C:1 = 3 si 0xA33DC:1 = 0
+# L'invulnérabilité : la minuterie d'invulnérabilité du vaisseau (0xA0042), tenue à 16 comme l'aide du scénario
+# « partie » (game_profile.py), qui va ainsi au bout du jeu.
+tenir = invulnerable | 0xA0042:1 = 0x10 si 0xA33DC:1 = 0 | Invincible | Invincible
+
+[vitrine]
+# Ce que le menu montre du jeu (voir la fiche de R-Type). La couleur : l'or du logo. Le logo : l'écran titre à la trame
+# 5 200, son rectangle dans l'image de la borne, où il est couché (l'écran est tourné).
+accent = 0xF0A030
+logo = 5200 | 222, 4, 66, 240
+# La scène du carrousel : la quatrième démonstration, le stage organique jusqu'à son boss (du VBLANK 7 219, après le
+# classement, jusqu'au 8 898, avant que la borne n'éteigne l'écran). Aucun texte de la borne par-dessus.
+demo = 7219, 1680
+
+[apercus]
+# Les aperçus des départs, pour le menu (frontal/include/frontal/apercus.h) : la pièce et Départ sur l'écran titre ; l'image
+# prise 120 trames après l'entrée en jeu (le stage met environ 515 trames à s'installer après Départ).
+piece = 5210
+depart = 5300
+apres = 120
+
+[equiper]
+# L'équipement instantané (Select + Y, F4) : Image Fight n'a ni Force ni Bits ; le seul réglage du vaisseau relevé est son
+# cran de vitesse (0xA0060, 0 à 3, la case allumée du bandeau), que le joueur change lui-même en jeu. Chaque appui, dans la
+# même vie, passe au cran suivant. Vérifié contre MAME par poke (tests/controls/equiper_vitesse.txt). La demande attend que
+# le vaisseau soit en jeu (0xA33DD vaut 0 : 0xFF au départ, pendant l'intro du stage, et à chaque mort).
+si = 0xA33DD:1 = 0
+vitesse = 0xA0060:1 | 0, 1, 2, 3
+# la même chose sur Select + X, comme dans les autres jeux
+vitesse_suivante = 0xA0060:1 | 0, 1, 2, 3
+
+[succes]
+# Les succès et les statistiques (bonus, frontal/src/succes.c), sur le modèle de R-Type II : tout se lit dans la mémoire du
+# jeu (les valeurs d'[infos], niveau et tour de [lieu]), rien n'y est écrit. Les mesures (« partie », rejeu égal à MAME) : une
+# vie perdue baisse le compteur de vaisseaux (0xA333C) ; le stage (0xA333A) monte de 1 à chaque stage franchi, sauf que
+# le stage 5 passe par une valeur intermédiaire (9 au premier tour, 10 au second) avant le 6, et que le 8 passe par 11
+# (images de fin) avant de repartir du 1 avec le tour en plus : chaque stage franchi est donc compté une fois par « niveau monte » (8 par tour). Le
+# niveau est lu en 0xA0002 et non en 0xA333A : le game over met 0xFF dans 0xA333A (et 0xA32F8), ce qui ferait « monter » le
+# niveau, alors que 0xA0002 reste à sa valeur. Pas d'évènement pour l'écran CONTINUE : aucune valeur n'en a été relevée.
+evenement = mort | vies baisse
+evenement = niveau_franchi | niveau monte
+succes = niveau_1 | niveau passe à 2 et tour = 0 | Stage 1 franchi | Stage 1 cleared
+succes = niveau_2 | niveau passe à 3 et tour = 0 | Stage 2 franchi | Stage 2 cleared
+succes = niveau_3 | niveau passe à 4 et tour = 0 | Stage 3 franchi | Stage 3 cleared
+succes = niveau_4 | niveau passe à 5 et tour = 0 | Stage 4 franchi | Stage 4 cleared
+succes = niveau_5 | niveau passe à 9 et tour = 0 | Stage 5 franchi | Stage 5 cleared
+succes = niveau_6 | niveau passe à 7 et tour = 0 | Stage 6 franchi | Stage 6 cleared
+succes = niveau_7 | niveau passe à 8 et tour = 0 | Stage 7 franchi | Stage 7 cleared
+succes = jeu_fini | niveau passe à 11 et tour = 0 | Premier tour bouclé | First loop cleared
+succes = sans_mort | niveau passe à 11 et tour = 0 et sans mort depuis partie | Sans perdre un vaisseau | No ship lost
+succes = sans_egratignure | niveau_franchi et sans mort depuis niveau | Un stage sans une égratignure | A stage without a scratch
+succes = vitesse_max | vitesse atteint 3 | Vitesse maximale | Top speed
+succes = score_100k | score atteint 100000 | 100 000 points | 100,000 points
+succes = score_250k | score atteint 250000 | 250 000 points | 250,000 points
+succes = score_500k | score atteint 500000 | 500 000 points | 500,000 points
+succes = dur_1 | niveau passe à 2 et tour = 0 et dip difficulte = difficile | Stage 1 en difficile | Stage 1, hard
+statistique = parties | compte partie | Parties commencées | Games started
+statistique = vies_perdues | compte mort | Vaisseaux perdus | Ships lost
+statistique = niveaux_franchis | compte niveau_franchi | Stages franchis | Stages cleared
+statistique = meilleur_niveau | plus grand niveau | Meilleur stage atteint | Best stage reached
+statistique = meilleur_score | plus grand score | Meilleur score | Best score
+
+[modes]
+# Les modes de jeu (bonus, frontal/src/modes.c), comme ceux de R-Type II. Une partie dans un mode est marquée (ses records à
+# part, pas de succès).
+#
+# Arcade avec bilan : les crédits mis à la trame « pieces » (la démonstration, une fois le démarrage fini : une pièce
+# mise à 1 300 est prise, mesuré), une pièce toutes les 12 trames, tenue 6.
+arcade_credits = 1, 2, 3, 5, 9
+pieces = 1300
+#
+# Le lancement : la pièce et Départ (mesuré : la partie commence au VBLANK 1410, quand le jeu pose le stage 1).
+lancement = 1300 | 1400
+#
+# Second tour direct : la recette « tour » de [entrainement] (vérifiée contre MAME, f2_tour2).
+second_tour = tour=1
+
+[son]
+# Le jukebox (bonus, frontal/src/jukebox.c). Pas de décompilation d'Image Fight : la liste est mesurée. Dans le lieu calme
+# (ci-dessous), le rejeu (égal à MAME) a envoyé chacune des commandes 0x01 à 0xFF au verrou du son (--son-commandes, la
+# commande d'arrêt 0x20 avant chacune, 160 trames par commande) et relevé les notes du YM2151 (registre 0x08, --journal-son)
+# et les écritures du DAC : 0x01 à 0x0F sont des musiques (cinq ou six voix tenues pendant toute la fenêtre), les autres
+# commandes à notes des bruitages d'une voix ; aucune commande n'écrit au DAC (les voix du jeu passent par le 8751, pas par
+# ce verrou) ; rien au-delà de 0x94. Les noms des musiques viennent des commandes que le jeu envoie lui-même (journal des
+# commandes de « partie » et des écritures de 0xA0002, le stage) : la musique du stage au VBLANK où il commence, 0x0A et
+# 0x0D avant les boss, 0x0B à chaque stage terminé, 0x07 à la fin du jeu ; 0x03 et 0x06 en fin de partie (VBLANK 190 643 et
+# 191 164, l'écran des records) ; 0x0E reste sans nom ; la musique du stage 5 n'est pas une commande (le jeu envoie 0x00).
+# Les bruitages d'une note, et les doublons (0x42 et 0x43 sonnent comme 0x41, 0x88 et 0x89 comme 0x87, 0x8C et 0x8D comme
+# 0x8B, 0x91 à 0x93 comme 0x90), sont laissés de côté ; les autres sont numérotés. Aucun octet de ROM.
+#
+# Le lieu calme : sons de démo coupés, mode arrêt, départ du joueur 2 au VBLANK 1 300 ; ensuite, aucune note (relevé :
+# aucune écriture de note ni du DAC de 558 à 3 000).
+calme_dip = sons_demo=non, mode_arret=oui
+calme_depart2 = 1300
+calme_pret = 1320
+# « Tout arrêter » : ce que le jeu envoie au démarrage, à chaque départ et à chaque mort.
+arret = 0x20
+#
+# genre = commande | nom français | nom anglais
+musique = 0x01 | Stage 1 | Stage 1 | 13.63 + 33.56
+musique = 0x02 | Stage 2 | Stage 2 | 2.24 + 44.98
+musique = 0x05 | Stage 3 | Stage 3 | 0.88 + 49.38
+musique = 0x09 | Stage 4 | Stage 4 | 0.00 + 48.33
+musique = 0x08 | Stage 6 | Stage 6 | 17.88 + 25.58
+musique = 0x0C | Stage 7 | Stage 7 | 0.00 + 44.98
+musique = 0x04 | Stage 8 | Stage 8 | 0.00 + 59.32
+musique = 0x0F | Entre les stages 5 et 6 | Between stages 5 and 6 | 0.00 + 44.60
+musique = 0x0A | Boss | Boss | 3.71 + 21.75
+musique = 0x0D | Boss (autre) | Boss (other) | 0.00 + 22.14
+musique = 0x0B | Stage terminé | Stage cleared | 17.70
+musique = 0x07 | Fin du jeu | Ending | 68.84
+musique = 0x03 | Fin de partie | Game over | 0.00 + 13.84
+musique = 0x06 | Records | High scores | 13.00
+musique = 0x0E | Autre musique | Other music | 6.01 + 25.21
+bruitage = 0x26 | Bruitage 1 | Sound effect 1
+bruitage = 0x28 | Bruitage 2 | Sound effect 2
+bruitage = 0x2F | Bruitage 3 | Sound effect 3
+bruitage = 0x30 | Bruitage 4 | Sound effect 4
+bruitage = 0x31 | Bruitage 5 | Sound effect 5
+bruitage = 0x33 | Bruitage 6 | Sound effect 6
+bruitage = 0x35 | Bruitage 7 | Sound effect 7
+bruitage = 0x37 | Bruitage 8 | Sound effect 8
+bruitage = 0x38 | Bruitage 9 | Sound effect 9
+bruitage = 0x39 | Bruitage 10 | Sound effect 10
+bruitage = 0x3D | Bruitage 11 | Sound effect 11
+bruitage = 0x41 | Bruitage 12 | Sound effect 12
+bruitage = 0x48 | Bruitage 13 | Sound effect 13
+bruitage = 0x49 | Bruitage 14 | Sound effect 14
+bruitage = 0x4B | Bruitage 15 | Sound effect 15
+bruitage = 0x4C | Bruitage 16 | Sound effect 16
+bruitage = 0x52 | Bruitage 17 | Sound effect 17
+bruitage = 0x54 | Bruitage 18 | Sound effect 18
+bruitage = 0x55 | Bruitage 19 | Sound effect 19
+bruitage = 0x57 | Bruitage 20 | Sound effect 20
+bruitage = 0x58 | Bruitage 21 | Sound effect 21
+bruitage = 0x5B | Bruitage 22 | Sound effect 22
+bruitage = 0x5D | Bruitage 23 | Sound effect 23
+bruitage = 0x5E | Bruitage 24 | Sound effect 24
+bruitage = 0x63 | Bruitage 25 | Sound effect 25
+bruitage = 0x64 | Bruitage 26 | Sound effect 26
+bruitage = 0x67 | Bruitage 27 | Sound effect 27
+bruitage = 0x70 | Bruitage 28 | Sound effect 28
+bruitage = 0x71 | Bruitage 29 | Sound effect 29
+bruitage = 0x72 | Bruitage 30 | Sound effect 30
+bruitage = 0x7A | Bruitage 31 | Sound effect 31
+bruitage = 0x7B | Bruitage 32 | Sound effect 32
+bruitage = 0x7D | Bruitage 33 | Sound effect 33
+bruitage = 0x86 | Bruitage 34 | Sound effect 34
+bruitage = 0x87 | Bruitage 35 | Sound effect 35
+bruitage = 0x8A | Bruitage 36 | Sound effect 36
+bruitage = 0x8B | Bruitage 37 | Sound effect 37
+bruitage = 0x8E | Bruitage 38 | Sound effect 38
+bruitage = 0x90 | Bruitage 39 | Sound effect 39
+bruitage = 0x94 | Bruitage 40 | Sound effect 40
+
+[temps]
+# « Sans ralentissements » : le plus petit facteur de l'horloge du V30 sans aucune trame ralentie en jeu (0xA33CE non nul à
+# l'entrée de l'interruption de trame), mesuré le 2026-12-14 à partir du VBLANK 600 (vblank_acceleration de la description :
+# accélérée dès la mise sous tension, la poignée de main du 8751 échoue). Trames ralenties à x1 : 126 (aleatoire), 26 (demo),
+# 46 (sensibilite), 608 (partie) ; à x2, 15 sur aleatoire ; à x3 et à x4, aucune sur les quatre (la seule, au VBLANK 487, est
+# dans le démarrage, avant 600, comme à x1).
+facteur_sans_ralentissements = 3

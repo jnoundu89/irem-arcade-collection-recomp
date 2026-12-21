@@ -1,0 +1,135 @@
+# Fiche de Ninja Spirit pour le frontal d'ArcRecomp. Des données seulement : aucun octet de ROM. Compilée dans l'exécutable
+# (ports/sdl/construire.sh). Format : frontal/include/frontal/fiche.h. Les adresses sont celles du bus du V30 (RAM de travail
+# en 0xA0000), relevées le 2026-12-17 dans notre rejeu, égal à MAME, sur demo, aleatoire, deux_joueurs et partie. Sans
+# [entrainement], [succes], [modes] ni [son] : à faire plus tard (PLAN-NINJA-SPIRIT.md).
+
+[jeu]
+nom = Ninja Spirit
+annee = 1988
+editeur = Irem
+
+[boutons]
+# bouton = clé (réglages) | texte français | texte anglais. Les clés vont par position (bouton_a, bouton_b, bouton_c), les mêmes
+# dans les quatre jeux de la collection Irem : leurs touches y sont communes (sa décision du 2026-12-18).
+bouton1 = bouton_a | Attaque | Attack
+bouton2 = bouton_b | Saut (tenir : plus haut) | Jump (hold: higher)
+bouton3 = bouton_c | Arme suivante | Next weapon
+# Le mot en 0xA0000 est la routine du mode en cours, comme sur R-Type. Attente : 0x09F0 à 0x0E39 (titre, démo, scores) et
+# 0x0E45 à 0x0ECD (crédit). Partie : 0x0F05 à 0x0FD0 (« READY », changement de niveau), 0x1108 (le jeu), 0x13AB (fin de
+# niveau), 0x141A (la fin), 0x146B et 0x1493 (temps écoulé), 0x14C5 (la mort), 0x153E (game over), 0x1547 à 0x171C (CONTINUE, où
+# le jeu attend Départ), 0x1928 à 0x1C2A (scores et saisie du nom). Départ met en pause jusqu'à la mort comprise.
+pause_depart = 0xA0000:2 dans 0x0F05-0x14C5
+
+[lieu]
+# Pas de numéro de niveau en RAM (cherché dans les 16 Ko) : un repère qui avance de 2 à chaque point de reprise, 0x40 au départ,
+# 0x88 à la fin. Les seuils sont les repères aux fins de niveau de « partie » (mode 0x13AB pendant 208 trames ; les deux
+# passages de 59 trames, à 0x68 et 0x6C, restent dans le niveau 4). À deux, c'est le niveau du joueur 1.
+niveau = 0xA38ED:1
+seuils = 0x4A, 0x56, 0x62, 0x6E, 0x70, 0x7E
+
+[infos]
+partie = 0xA0000:2 dans 0x0F05-0x1C2A
+# Le score du joueur 1 (celui du bandeau), et ses vies en réserve (les têtes du bandeau)
+score = 0xA39B1:4 bcd
+vies = 0xA38EB:1 - 1
+# (2026-12-21) le mode de la routine (0xA0000), pour le succès du jeu fini : 0x141A, « la fin » (VBLANK 117 318 de « partie »)
+mode = 0xA0000:2
+
+[scores]
+# Dix fiches de 12 octets (le score en BCD sur 3 octets, puis un nom de 9 lettres), recopiées de la ROM au démarrage, avant la
+# première interruption de trame (VBLANK 506). Le meilleur score du bandeau est rangé à part, en 0xA39B9 (un octet à 0, puis les
+# trois du premier).
+debut = 0xA3930
+taille = 120
+trame = 520
+meilleur = 0xA39BA, 3
+
+[entrainement]
+# (2026-12-21) L'entraînement, relevé dans notre rejeu sur « partie » (égal à MAME) et prouvé dans MAME par les scénarios
+# f2_niveau2 à f2_niveau7 (tools/comparer_f2.sh). La RAM de travail est remplie par son test jusque vers le VBLANK 60.
+# La partie commence quand le jeu écrit 0x40 dans le repère 0xA38ED pendant le mode 0x0F77 (VBLANK 1163 de « partie » ;
+# une réapparition repasse par 0x0F77 sans que la valeur y arrive). Le départ : le repère reçoit celui du début du
+# niveau voulu (relevé aux fins de niveau de « partie »). Le joueur entre en jeu au mode 0x1108 (départ et réapparitions).
+# Les vies (0xA38EB, 3 au départ) tenues à 3. L'invulnérabilité est un interrupteur de la borne (SW2:7), pas une valeur en
+# RAM : pas d'option ici.
+apres = 600
+debut_partie = 0xA38ED:1 = 0x40 si 0xA0000:2 = 0x0F77
+en_jeu = 0xA0000:2 = 0x1108
+choix = niveau | partie | 0xA38ED:1 | Départ | Start | 0x40=niveau 1/stage 1, 0x4A=niveau 2/stage 2, 0x56=niveau 3/stage 3, 0x62=niveau 4/stage 4, 0x6E=niveau 5/stage 5, 0x70=niveau 6/stage 6, 0x7E=niveau 7/stage 7
+vies = 0xA38EB:1 = 3
+
+[succes]
+# (2026-12-21) Le niveau vient du repère et des seuils de [lieu] (1 à 7) ; le jeu fini, du mode 0x141A ([infos]).
+# (la mort : le mode « la mort », 0x14C5 ; les vies baissent aussi à la fin du jeu et au game over, sans mort)
+# (après la fin, VBLANK 117 542 de « partie », la séquence du jeu repasse une fois par 0x14C5 : comptée, comme dans MAME)
+evenement = mort | mode passe à 0x14C5
+evenement = niveau_franchi | niveau monte
+succes = niveau_1 | niveau passe à 2 | Niveau 1 franchi | Stage 1 cleared
+succes = niveau_2 | niveau passe à 3 | Niveau 2 franchi | Stage 2 cleared
+succes = niveau_3 | niveau passe à 4 | Niveau 3 franchi | Stage 3 cleared
+succes = niveau_4 | niveau passe à 5 | Niveau 4 franchi | Stage 4 cleared
+succes = niveau_5 | niveau passe à 6 | Niveau 5 franchi | Stage 5 cleared
+succes = niveau_6 | niveau passe à 7 | Niveau 6 franchi | Stage 6 cleared
+succes = jeu_fini | mode passe à 0x141A | Le jeu fini | Game cleared
+succes = sans_mort | mode passe à 0x141A et sans mort depuis partie | Sans perdre une vie | No life lost
+succes = sans_egratignure | niveau_franchi et sans mort depuis niveau | Un niveau sans une égratignure | A stage without a scratch
+succes = score_100k | score atteint 100000 | 100 000 points | 100,000 points
+succes = score_250k | score atteint 250000 | 250 000 points | 250,000 points
+succes = score_500k | score atteint 500000 | 500 000 points | 500,000 points
+statistique = parties | compte partie | Parties commencées | Games started
+statistique = vies_perdues | compte mort | Vies perdues | Lives lost
+statistique = niveaux_franchis | compte niveau_franchi | Niveaux franchis | Stages cleared
+statistique = meilleur_niveau | plus grand niveau | Meilleur niveau atteint | Best stage reached
+statistique = meilleur_score | plus grand score | Meilleur score | Best score
+
+[son]
+# (2026-12-21) Le jukebox (bonus, frontal/src/jukebox.c). Pas de décompilation de Ninja Spirit : la liste est mesurée. Dans le
+# lieu calme (ci-dessous), le rejeu (égal à MAME) a envoyé chacune des commandes 0x00 à 0xFF seule, après un démarrage neuf
+# (--son-commandes, 500 trames), et relevé les notes du YM2151 (--journal-son) : 0x00, 0x01, 0x02, 0x04 à 0x0C et 0x0E
+# sont des musiques (quatre ou cinq voix encore tenues au bout de la fenêtre) ; 0x03, 0x0D et 0x0F des airs de cinq voix
+# (132, 366 et 98 trames) ; 0x36 à 0x84 des bruitages d'une voix ; le reste ne sonne pas. 0x20 arrête tout. Les noms
+# viennent des commandes que le jeu envoie lui-même sur « partie » (--journal-commandes, avec le mode et le repère) :
+# 0x02 à la démonstration (VBLANK 513) ; 0x0D au départ, puis 0x07, la musique du niveau 1, à sa fin ; la musique de chaque
+# niveau à son début ; 0x09 à chaque boss (après le bruitage 0x24) ; 0x0F à chaque niveau franchi ; 0x01 au point 0x84 du
+# niveau 7 ; 0x0C au dernier boss ; 0x03 à la fin ; 0x08 à la saisie du nom. 0x05 n'est jamais envoyée : laissée de côté.
+# Le lieu calme : son de la démonstration coupé, une pièce au VBLANK 1 000 (l'écran titre attend alors Départ) ; ensuite,
+# aucune note (relevé : rien de 1 000 à 4 000).
+calme_dip = sons_demo=non
+calme_piece = 1000
+calme_pret = 1100
+# « Tout arrêter » : envoyé par le jeu au départ, à chaque mort et avant les grandes scènes (vérifié : il coupe 0x07)
+arret = 0x20
+#
+# genre = commande | nom français | nom anglais | entrée + boucle, ou durée d'un air (frontal/outils/mesurer_boucles.py, dans
+# le lieu calme, 120 puis 300 s d'écoute ; 600 s pour 0x09 et 0x0E). 0x02 et 0x0C finissent (des airs). 0x0E reste sans
+# durée : son entrée suit la longueur de l'écoute (62, 249 puis 561 s) pour la même boucle de 31,07 s : le morceau ne
+# revient jamais tout à fait le même.
+air = 0x02 | Démonstration | Attract mode | 9.82
+air = 0x0D | Départ | Start | 8.49
+musique = 0x07 | Niveau 1 | Stage 1 | 3.16 + 79.09
+musique = 0x0A | Niveau 2 | Stage 2 | 0.00 + 92.13
+musique = 0x00 | Niveau 3 | Stage 3 | 0.00 + 42.29
+musique = 0x0B | Niveau 4 | Stage 4 | 0.00 + 96.89
+musique = 0x06 | Niveau 5 | Stage 5 | 0.00 + 58.93
+musique = 0x04 | Niveau 6 | Stage 6 | 6.22 + 89.20
+musique = 0x0E | Niveau 7 | Stage 7
+musique = 0x01 | Niveau 7, la suite | Stage 7, second part | 0.00 + 98.98
+musique = 0x09 | Boss | Boss | 1.66 + 143.36
+air = 0x0C | Le dernier boss | Final boss | 69.76
+air = 0x0F | Niveau franchi | Stage cleared | 3.82
+air = 0x03 | La fin | The end | 10.96
+musique = 0x08 | Saisie du nom | Name entry | 0.00 + 1.73
+
+[temps]
+# Les trames ralenties de « partie » (125 494 trames) : 2 383 à la vitesse d'origine, 31 avec un processeur deux fois plus rapide,
+# 16 avec trois ou quatre (le démarrage et les chargements de niveau). De « avance » : 1 649, puis 12, 8 et 8.
+facteur_sans_ralentissements = 3
+
+[vitrine]
+# Ce que le menu montre du jeu : la couleur des lettres du titre, et le logo, l'écran titre entier à la trame 1000 (image 1000 de
+# MAME, demo) : le parchemin, sur fond noir.
+accent = 0xFFCEAD
+logo = 1000 | 0, 0, 384, 182
+# La scène du carrousel : la deuxième démonstration, la forêt du niveau 1 et son boss, du VBLANK 3 300 au 5 299 (l'écran
+# titre revient au 5 304). Aucun texte de la borne par-dessus.
+demo = 3300, 2000

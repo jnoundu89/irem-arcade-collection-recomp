@@ -1,0 +1,54 @@
+# Fiche de Battle Chopper pour le frontal d'ArcRecomp. Des données seulement : aucun octet de ROM. Compilée dans l'exécutable
+# (ports/sdl/construire.sh). Format : frontal/include/frontal/fiche.h. Les adresses sont celles du bus du V30 (RAM de travail en
+# 0xA0000), relevées le 2026-12-17 dans notre rejeu, égal à MAME, sur demo, aleatoire, deux_joueurs et partie. Sans
+# [entrainement], [succes], [modes] ni [son] : à faire plus tard (PLAN-BATTLE-CHOPPER.md).
+
+[jeu]
+nom = Battle Chopper
+annee = 1987
+editeur = Irem
+
+[boutons]
+# bouton = clé (réglages) | texte français | texte anglais. Les clés vont par position (bouton_a, bouton_b, bouton_c), les mêmes
+# dans les quatre jeux de la collection Irem : leurs touches y sont communes (sa décision du 2026-12-18).
+bouton1 = bouton_a | Tir | Fire
+bouton2 = bouton_b | Missile | Missile
+# Le mot en 0xA0000 est la routine du mode en cours, comme sur R-Type. Attente : 0x0AC6 à 0x0DE1 (titre, scores), 0x0EAB et 0x0F04
+# (crédit). Partie : 0x1023 et 0x10AF (départ), 0x1212 (le jeu), 0x1284 à 0x12F4 (la mort), 0x12FA (la fin du jeu), 0x13E1 (la vie
+# suivante), 0x13FB (game over), 0x141D à 0x17AB (scores et saisie du nom), 0x1871 à 0x192D (CONTINUE, où le jeu attend Départ).
+# La démonstration passe par les mêmes modes que le jeu : 0xA0015 y vaut 1, et 0 dans une partie.
+pause_depart = 0xA0000:2 dans 0x1023-0x13E1 si 0xA0015:1 = 0
+
+[lieu]
+# La zone en cours, de 0 à 33 : six niveaux. Chaque boss tient la dernière zone de son niveau ; les seuils sont les premières zones
+# des niveaux 2 à 6. Le dernier boss est au bout de la zone 33.
+niveau = 0xA296E:1 + 1
+seuils = 5, 11, 18, 24, 29
+
+[infos]
+partie = 0xA0000:2 dans 0x1023-0x192D si 0xA0015:1 = 0
+# Le score est rangé en dizaines de points ; les vies en réserve, comme le bandeau les montre. Ceux du joueur 1.
+score = 0xA37B2:4 bcd x10
+vies = 0xA2964:1 - 1
+
+[scores]
+# Dix fiches de 12 octets (le score en BCD sur 3 octets, puis le nom), recopiées de la ROM au démarrage (VBLANK 487). Le meilleur
+# score du bandeau est rangé à part, en 0xA37BA (les trois octets du premier).
+debut = 0xA37C0
+taille = 120
+trame = 500
+meilleur = 0xA37BA, 3
+
+[temps]
+# Les trames ralenties de « partie » (147 013 trames) : 143 à la vitesse d'origine, aucune avec un processeur deux fois plus rapide.
+# De « avance » : 44, puis aucune.
+facteur_sans_ralentissements = 2
+
+[vitrine]
+# Ce que le menu montre du jeu : la couleur de « CHOPPER », et le logo, l'écran titre avant le texte des crédits, à la trame 905
+# (demo).
+accent = 0x4F7BE8
+logo = 905 | 52, 16, 296, 136
+# La scène du carrousel : la troisième démonstration, le château aux colonnes d'or, du VBLANK 6 417 (le niveau s'allume) au
+# 7 852 (le tableau des records arrive au 7 856). Aucun texte de la borne par-dessus.
+demo = 6417, 1436

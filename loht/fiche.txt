@@ -1,0 +1,50 @@
+# Fiche de Legend of Hero Tonma pour le frontal d'ArcRecomp. Des données seulement : aucun octet de ROM. Compilée dans l'exécutable
+# (ports/sdl/construire.sh). Format : frontal/include/frontal/fiche.h. Les adresses sont celles du bus du V30 (RAM de travail en
+# 0xA0000), relevées le 2026-12-17 dans notre rejeu, égal à MAME, sur demo, aleatoire, deux_joueurs et partie. Sans
+# [entrainement], [succes], [modes] ni [son] : à faire plus tard (PLAN-TONMA.md).
+
+[jeu]
+nom = Legend of Hero Tonma
+annee = 1989
+editeur = Irem
+
+[boutons]
+# bouton = clé (réglages) | texte français | texte anglais. Les clés vont par position (bouton_a, bouton_b, bouton_c), les mêmes
+# dans les quatre jeux de la collection Irem : leurs touches y sont communes (sa décision du 2026-12-18).
+bouton1 = bouton_a | Attaque | Attack
+bouton2 = bouton_b | Saut (tenir : plus haut) | Jump (hold: higher)
+# Le mot en 0xA2308 est la routine de la tâche principale, le mode en cours. Attente : 0x0974 (titre), 0x0991 et 0x09AE (la
+# démonstration, qui a son propre mode), 0x09DD (crédit, et CONTINUE après le game over). Partie : 0x0A3E (la carte du niveau),
+# 0x0A50 (le jeu), 0x0A96 (game over), 0x0ACB (niveau fini), 0x0AF2 (la fin), 0x0B19 (la saisie du nom). Départ met en pause sur la
+# carte et en jeu.
+pause_depart = 0xA2308:2 dans 0x0A3E-0x0A50
+
+[lieu]
+# Le niveau, de 0 à 6 (sept niveaux)
+niveau = 0xA3AE6:1 + 1
+
+[infos]
+partie = 0xA2308:2 dans 0x0A3E-0x0B19
+# Le score est rangé en centaines de points ; les vies en réserve, comme le bandeau les montre. Ceux du joueur 1.
+score = 0xA3AD8:4 bcd x100
+vies = 0xA3AE4:1 - 1
+
+[scores]
+# Cinq fiches de 10 octets (le score en BCD sur 2 octets, en centaines, puis le nom sur 8 lettres), recopiées de la ROM au démarrage
+# (VBLANK 502). Le meilleur score du bandeau est rangé à part, en 0xA3ADC (les deux octets du premier).
+debut = 0xA3AF4
+taille = 50
+trame = 520
+meilleur = 0xA3ADC, 2
+
+[temps]
+# Les trames ralenties de « partie » (62 098 trames) : 29 à la vitesse d'origine, aucune avec un processeur deux fois plus rapide.
+facteur_sans_ralentissements = 2
+
+[vitrine]
+# Ce que le menu montre du jeu : la couleur de « TONMA », et le logo de l'écran titre à la trame 1000 (demo).
+accent = 0xAD63C6
+logo = 1000 | 27, 4, 330, 126
+# La scène du carrousel : la troisième démonstration, la forêt morte au couchant, du VBLANK 5 838 au 7 633 (l'écran
+# s'éteint au 7 638). Aucun texte de la borne par-dessus.
+demo = 5838, 1796
