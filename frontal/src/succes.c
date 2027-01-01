@@ -1,6 +1,6 @@
 /*
  * frontal : les succès et les statistiques (voir succes.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * À chaque trame de la partie : les valeurs des clés sont relues (infos_lire), les déclencheurs comparés à la trame
  * d'avant, les évènements notés, puis les succès évalués avec les compteurs d'avant cette trame (« sans mort depuis

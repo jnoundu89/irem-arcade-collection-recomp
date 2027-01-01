@@ -1,7 +1,7 @@
 /*
  * frontal : des valeurs de la partie, lues dans la mémoire du jeu d'après la fiche ([infos], [lieu] ; lot F4) : le
  * score, les vies, l'équipement, le niveau... pour les panneaux, les statistiques et les succès.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Les valeurs se lisent entre deux trames de la borne (au VBLANK, comme le reste du frontal), en nombres : un BCD est
  * converti, le décalage de la fiche retiré. Hors d'une partie (au titre, pendant la démo, pendant le test du

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+# Copyright (c) 2026, Mudora. GPL-3.0.
 #
 # Obtient la police du style « moderne » du menu, Atkinson Hyperlegible (SIL OFL 1.1, Braille Institute of America),
 # dans tiers/atkinson-hyperlegible/ : téléchargée une fois depuis le dépôt d'origine, à un commit fixé, et vérifiée par

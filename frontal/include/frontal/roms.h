@@ -1,7 +1,7 @@
 /*
  * frontal : les ROM d'un jeu, lues à l'exécution dans un dossier ou un zip, conduites par une table (ROM_START de
  * MAME). Venu de rtype/ports/sdl/roms.c et rtype2/ports/sdl/roms_rtype2.c (dettes de code, 2026-12-14).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Chaque fichier est vérifié par sa taille et son CRC32 (ceux de MAME). Dans un zip, il est cherché par son nom, puis
  * par son CRC32 et sa taille (le répertoire du zip les donne) : un zip renommé ou réorganisé convient aussi. Rien
@@ -19,7 +19,8 @@ typedef struct frontal_rom {
 	int region;                      /* l'indice de sa région dans le tableau donné à frontal_roms_charger */
 	uint32_t decalage;               /* où il commence dans la région */
 	uint32_t recopie;                /* un second emplacement (ROM_RELOAD), 0 si aucun */
-	int entrelace;                   /* 1 : un octet sur deux à partir de 'decalage' (ROM_LOAD16_BYTE) */
+	int entrelace;                   /* 1 : un octet sur deux à partir de 'decalage' (ROM_LOAD16_BYTE) ; 2 : de même, mais la
+	                                  * seconde moitié du fichier va à partir de 'recopie' (ROM_CONTINUE) */
 } frontal_rom;
 
 /* Lit les 'n' fichiers de 'table' dans les régions (remises à zéro avant, chacune de tailles[i] octets).

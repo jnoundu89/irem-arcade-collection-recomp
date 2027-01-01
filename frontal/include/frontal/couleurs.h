@@ -1,6 +1,6 @@
 /*
  * frontal : les thèmes de couleurs de l'image (lot F4), dont deux pour les daltoniens.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Un thème change chaque couleur de l'image d'une COPIE, jamais l'image de la machine : les empreintes du rejeu, la
  * vignette des sauvegardes et tout ce qui lit machine->image gardent les vraies couleurs. L'image d'une borne a peu de

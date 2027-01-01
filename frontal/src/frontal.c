@@ -1,6 +1,6 @@
 /*
  * frontal : la boucle du jeu (voir frontal.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * À chaque trame : la borne avance jusqu'au début du VBLANK (coeur.h) ; le frontal prend le son et l'image, fait suivre
  * le tableau des scores et le greffon, tient le rythme, présente l'image, lit les entrées et les pose pour la trame
@@ -39,6 +39,8 @@
 #include "frontal/coeur.h"
 #include "frontal/debug.h"
 #include "frontal/ecran.h"
+#include "frontal/en_ligne.h"
+#include "frontal/salon.h"
 #include "frontal/entrees.h"
 #include "frontal/fiche_f4.h"
 #include "frontal/equiper.h"
@@ -66,6 +68,7 @@
 #include "frontal/son.h"
 #include "frontal/temps.h"
 #include "frontal/textes.h"
+#include "frontal/textes_menu.h"
 #include "frontal/vitrine.h"
 
 #include <SDL.h>
@@ -194,6 +197,10 @@ static struct {
 	uint8_t *jukebox_bloc;
 	int apercus_lances;                 /* le calcul des aperçus du jeu ouvert a été demandé */
 	size_t jukebox_taille;
+	/* (en ligne) la partie en ligne, ou sa mise sous tension ; la partie d'ici gardée avant elle ; les tours d'attente de suite */
+	int ligne, ligne_gardee, ligne_attentes, ligne_sans_balayage;
+	int ligne_n_pauses;
+	uint32_t ligne_pauses[48];          /* les trames où la partie a attendu, pour le journal */
 } etat;
 
 /* (bonus) la liste du jukebox, lue dans [son] */
@@ -202,8 +209,8 @@ static jukebox_liste juke;
 /* ---- les options et le jeu ouvert (un jeu seul, ou l'un de la collection) ---- */
 
 static struct {
-	const char *roms, *reglages, *donnees;
-	int plein;
+	const char *roms, *reglages, *donnees, *rejoindre;
+	int plein, heberger;
 } options;
 
 static const frontal_collection *collection;   /* NULL : un jeu seul */
@@ -483,14 +490,15 @@ static void file_son(void)
 	if (!etat.audio)
 		return;
 	double vitesse = frequence_cible() / machine->frequence_trames;
-	if (etat.rythme_ecran && !temps_hors_origine())
+	/* (en ligne, sans écran où se caler : l'horloge mène, et le son la suit de la même façon) */
+	if ((etat.rythme_ecran || etat.ligne) && !temps_hors_origine())
 	{
 		const double e_brut = ((double)SDL_GetQueuedAudioSize(etat.audio) - (double)octets_latence())
 			/ (double)octets_latence();
 		const double e = e_brut > 1.0 ? 1.0 : e_brut < -1.0 ? -1.0 : e_brut, a = fabs(e);
 		const double correction = a <= 0.5 ? DRC_FIN * e
 			: (e > 0 ? 1.0 : -1.0) * (DRC_FIN * 0.5 + (DRC_MAX - DRC_FIN * 0.5) * (a - 0.5) * 2.0);
-		vitesse = 1.0 / (etat.periode_ecran * etat.balayages) / machine->frequence_trames * (1.0 + correction);
+		vitesse = (etat.rythme_ecran ? 1.0 / (etat.periode_ecran * etat.balayages) / machine->frequence_trames : 1.0) * (1.0 + correction);
 	}
 	/* (lot F3) la vitesse, multipliée au mode : le son suit le jeu, ou s'efface par un fondu quand il est coupé */
 	vitesse *= temps_facteur();
@@ -591,6 +599,24 @@ static void dessiner(void)
 		ecran_panneau((SDL_Rect){ img.x + 8 * k, img.y + 8 * k, l + 8 * k, 12 * k }, 0xC0000000u);
 		ecran_texte(img.x + 12 * k, img.y + 10 * k, k, 0xFFE040u, texte);
 	}
+	if (etat.ligne && !menu_ouvert())
+	{
+		/* (en ligne) le ping, ou l'attente de l'autre, en haut à droite de l'image */
+		char texte[96] = "";
+		duel_bilan b;
+		en_ligne_bilan(&b);
+		if (etat.ligne_attentes > 30)
+			snprintf(texte, sizeof(texte), "%s", TM(TM_L_ATTEND_AUTRE));
+		else if (b.ping_ms >= 0)
+			snprintf(texte, sizeof(texte), "%d ms", b.ping_ms);
+		if (texte[0])
+		{
+			const SDL_Rect img = ecran_rectangle_image();
+			const int k = 2, l = ecran_texte_largeur(texte, k);
+			ecran_panneau((SDL_Rect){ img.x + img.w - l - 12 * k, img.y + 4 * k, l + 8 * k, 12 * k }, 0x80000000u);
+			ecran_texte(img.x + img.w - l - 8 * k, img.y + 6 * k, k, etat.ligne_attentes > 30 ? 0xFFE040u : 0xC0C0C0u, texte);
+		}
+	}
 	if (modes_actif() == MODE_DEFI && !menu_ouvert())
 	{
 		/* (les défis) ce qui se compte, en haut à droite de l'image */
@@ -666,7 +692,7 @@ static void presenter(void)
 	etat.presentations++;
 	/* (refonte) les aperçus des départs : calculés à côté, une fois le jeu à l'écran */
 	/* (les vitrines d'abord, courtes, puis les aperçus du jeu ouvert ; un seul calcul à la fois) */
-	if (etat.presentations >= 30 && !vitrines_suivre() && !etat.apercus_lances && etat.trames != trames_ouverture)
+	if (etat.presentations >= 30 && !etat.ligne && !vitrines_suivre() && !etat.apercus_lances && etat.trames != trames_ouverture)
 	{
 		etat.apercus_lances = 1;
 		apercus_lancer(regl.roms);
@@ -1006,6 +1032,105 @@ static void jukebox_fermer(void)
 	fprintf(stderr, "jukebox : fermé, la partie reprend (depuis la trame %u)\n", frontal_coeur_numero());
 }
 
+static void sauver_en_quittant(void);
+
+/* ---- la partie en ligne (en_ligne.h, duel.h) ---- */
+
+/* L'autre est trouvé : la partie d'ici est gardée, comme en quittant, puis la borne repart pour la partie en ligne */
+static void ligne_trouvee(void)
+{
+	char lieu[64] = "";
+	etat.ligne_gardee = 0;
+	if (etat.trames != trames_ouverture && sauvegardes_possibles() && sauvegardes_lieu(lieu, sizeof(lieu)) && lieu[0])
+	{
+		sauver_en_quittant();
+		etat.ligne_gardee = 1;
+	}
+	menu_oublier();
+	entrees_ignorer_jusqu_au_relachement();
+	etat.pause = 0;
+	etat.ligne = etat.remise = 1;
+}
+
+/* Dans le journal : ce qu'il faut savoir si une partie s'est mal passée */
+static void ligne_dire_bilan(void)
+{
+	duel_bilan b;
+	en_ligne_bilan(&b);
+	fprintf(stderr, "en ligne : trame %u, ping %d ms, %u corrections (%u trames rejouées, %u au plus), %u attentes de l'autre et %u de recalage, %u contrôles égaux\n",
+		(unsigned)b.trame, b.ping_ms, (unsigned)b.retours, (unsigned)b.rejouees, (unsigned)b.profondeur_max, (unsigned)b.attentes_reseau,
+		(unsigned)b.attentes_avance, (unsigned)b.controles);
+	if (etat.ligne_n_pauses)
+	{
+		const int n = etat.ligne_n_pauses < 48 ? etat.ligne_n_pauses : 48;
+		fprintf(stderr, "en ligne : attentes aux trames");
+		for (int i = 0; i < n; i++)
+			fprintf(stderr, " %u", (unsigned)etat.ligne_pauses[i]);
+		fprintf(stderr, "%s\n", etat.ligne_n_pauses > n ? " ..." : "");
+	}
+}
+
+/* Finie : la borne revient au joueur d'ici, avec sa partie s'il en avait une */
+static void ligne_finie(void)
+{
+	const int raison = (int)en_ligne_raison();
+	menu_oublier();
+	entrees_ignorer_jusqu_au_relachement();
+	message(TM(raison ? TM_L_PORT + raison - 1 : TM_L_FIN));
+	ligne_dire_bilan();
+	fprintf(stderr, "en ligne : fini, raison %d (%u ms)\n", raison, essai_ms());
+	etat.message_fin = (SDL_GetTicks() + 5000u) | 1u;
+	if (etat.ligne_sans_balayage)
+	{
+		ecran_synchro(regl.synchro_ecran);
+		choisir_rythme();
+	}
+	etat.ligne = etat.ligne_sans_balayage = 0;
+	etat.remise = 1;
+	if (etat.ligne_gardee)
+		etat.charger_depuis = SAUVEGARDE_CONTINUER;
+}
+
+static void ligne_geste(int geste)
+{
+	const Uint32 t = SDL_GetTicks();
+	if (geste == LIGNE_HEBERGER)
+		en_ligne_heberger(machine, EN_LIGNE_PORT, reglages_dsw(&regl), t);
+	else if (geste == LIGNE_CREER || geste == LIGNE_CODE)
+		en_ligne_salon(machine, salon_service(), salon_miroir(), geste == LIGNE_CODE ? menu_ligne_code() : NULL, reglages_dsw(&regl), t);
+	else if (geste == LIGNE_REJOINDRE)
+		en_ligne_rejoindre(machine, regl.adresse_en_ligne, t);
+	else
+	{
+		en_ligne_arreter();
+		if (etat.ligne)
+			ligne_finie();
+	}
+}
+
+/* L'accueil, tant que la page est ouverte */
+static void ligne_suivre(void)
+{
+	static char dit[SALON_LONGUEUR + 1];
+	if (en_ligne_code()[0] && strcmp(dit, en_ligne_code()) != 0)
+	{
+		snprintf(dit, sizeof(dit), "%.6s", en_ligne_code());
+		fprintf(stderr, "en ligne : salon %s\n", dit);
+	}
+	const en_ligne_etape ou = en_ligne_ou();
+	if ((ou == EN_LIGNE_HEBERGE || ou == EN_LIGNE_CHERCHE) && en_ligne_suivre(SDL_GetTicks()) == EN_LIGNE_PRET)
+		ligne_trouvee();
+}
+
+/* Le menu, ou pendant une partie en ligne sa seule page */
+static void ouvrir_menu(void)
+{
+	if (etat.ligne)
+		menu_ouvrir_ligne();
+	else
+		menu_ouvrir();
+}
+
 static void appliquer(int drapeaux)
 {
 	if (drapeaux & MENU_IMAGE)
@@ -1058,6 +1183,8 @@ static void appliquer(int drapeaux)
 		const int geste = menu_lecteur(&entree);
 		lecteur_geste(geste, entree);
 	}
+	if (drapeaux & MENU_LIGNE)
+		ligne_geste(menu_ligne());
 	if ((drapeaux & MENU_JUKEBOX_FIN) && etat.jukebox)
 		jukebox_fermer();
 	if (drapeaux & MENU_PARTIR)
@@ -1097,7 +1224,8 @@ static void appliquer(int drapeaux)
 	if (drapeaux & MENU_FERME)
 	{
 		entrees_ignorer_jusqu_au_relachement();
-		amorcer_son();
+		if (!etat.ligne)
+			amorcer_son();
 		fprintf(stderr, "menu fermé (%u ms)\n", essai_ms());
 	}
 }
@@ -1185,12 +1313,13 @@ static void evenements(void)
 		{
 			if (debug_ouvert())
 				basculer_debug();
-			menu_ouvrir();
+			ouvrir_menu();
 			fprintf(stderr, "menu ouvert (souris)\n");
 			continue;
 		}
 		entrees_evenement(&e);
 	}
+	ligne_suivre();
 	if (menu_ouvert())
 	{
 		const menu_contexte c = contexte_menu();
@@ -1204,14 +1333,26 @@ static void evenements(void)
 		return;
 	}
 	/* Départ met en pause en pleine partie, sauf là où le jeu l'attend (pause_depart de la fiche) */
-	entrees_depart_pause(infos_depart_met_en_pause());
+	entrees_depart_pause(etat.ligne ? 0 : infos_depart_met_en_pause());
 	entrees_relever();
 	if (entrees_vient_d_appuyer(ACT_MENU))
 	{
 		if (debug_ouvert())
 			basculer_debug();
-		menu_ouvrir();
+		ouvrir_menu();
 		fprintf(stderr, "menu ouvert (%u ms)\n", essai_ms());
+		return;
+	}
+	if (etat.ligne)
+	{
+		/* en ligne : ni pause, ni vitesse, ni sauvegarde, ni rembobinage, ni outils ; ce qui ne touche que l'écran reste */
+		if (entrees_vient_d_appuyer(ACT_CAPTURE))
+			prendre_capture();
+		if (entrees_vient_d_appuyer(ACT_PLEIN_ECRAN))
+		{
+			regl.plein_ecran = !regl.plein_ecran;
+			appliquer(MENU_IMAGE | MENU_ECRIRE);
+		}
 		return;
 	}
 	if (entrees_vient_d_appuyer(ACT_PAUSE))
@@ -1300,9 +1441,27 @@ static void attendre_rythme(int *en_retard)
 		/* la présentation attend le balayage. Après des balayages ratés que la correction du son ne rattrape pas, la file est
 		 * presque vide : l'image suivante est sautée, pour que le son ne manque pas (la précédente est restée deux fois) */
 		*en_retard = etat.audio && SDL_GetQueuedAudioSize(etat.audio) < octets_latence() / 5;
+		/* (en ligne) un écran qui ne retient pas ses images ferait courir la partie, puis attendre l'autre joueur : jamais plus de
+		 * 1 % plus vite que la borne, à une trame près */
+		if (etat.ligne)
+		{
+			const Uint64 f = SDL_GetPerformanceFrequency(), pas = (Uint64)((double)f / (frequence_cible() * 1.01));
+			Uint64 m = SDL_GetPerformanceCounter();
+			etat.prochaine += pas;
+			if (m > etat.prochaine || etat.prochaine > m + 4 * pas)
+				etat.prochaine = m;
+			while (etat.prochaine > m + pas)
+			{
+				const Uint64 reste_ms = (etat.prochaine - pas - m) * 1000 / f;
+				if (reste_ms > 1)
+					SDL_Delay((Uint32)(reste_ms - 1));
+				m = SDL_GetPerformanceCounter();
+			}
+		}
 		return;
 	}
-	if (etat.audio)
+	/* (en ligne, l'horloge : une trame d'attente doit durer une trame, même si la file du son se vide un peu) */
+	if (etat.audio && !etat.ligne)
 	{
 		Uint32 file = SDL_GetQueuedAudioSize(etat.audio);
 		if (file < octets_latence() / 2)
@@ -1766,6 +1925,86 @@ static int une_trame(void)
 	return 0;
 }
 
+/* (en ligne) Après chaque trame : son son à la carte ; celui d'une trame rejouée a déjà été entendu */
+static void ligne_trame(void *c, uint32_t numero, int rejouee)
+{
+	float perdu[8192];
+	(void)c;
+	(void)numero;
+	if (!rejouee)
+		file_son();
+	while (rejouee && machine->son(machine->contexte, perdu, 8192) > 0)
+		continue;
+}
+
+/* (en ligne) L'écran ne retient jamais la partie : une fenêtre cachée, ou un écran verrouillé, peut faire attendre une présentation
+ * une seconde entière, et l'autre joueur avec elle. Sans écran où se caler, ou dès qu'une présentation dure, plus d'attente du
+ * balayage jusqu'à la fin de la partie. */
+static void ligne_montrer(void)
+{
+	const Uint64 avant = SDL_GetPerformanceCounter();
+	montrer_image();
+	const double duree = (double)(SDL_GetPerformanceCounter() - avant) / (double)SDL_GetPerformanceFrequency();
+	if (!etat.ligne_sans_balayage && (!etat.rythme_ecran || duree > 0.15))
+	{
+		etat.ligne_sans_balayage = 1;
+		ecran_synchro(0);
+		caler(0);
+		etat.hz_essai = 0;
+		fprintf(stderr, "en ligne : plus d'attente du balayage (présentation de %.0f ms)\n", duree * 1000);
+	}
+}
+
+/* (en ligne) Un tour : les entrées d'ici lues au plus tard, une trame jouée ou attendue, l'image montrée. Rien de ce qui suit une
+ * partie (scores, succès, recettes) n'y touche : ces trames peuvent être rejouées. */
+static int trame_en_ligne(void)
+{
+	uint32_t joueurs[FRONTAL_JOUEURS] = { 0, 0 }, carte = 0;
+	int en_retard = 0;
+	attendre_rythme(&en_retard);
+	jouer_essai();
+	evenements();
+	verifier_duree();
+	if (etat.remise || etat.quitter)
+		return 0;
+	if (!menu_ouvert())
+		entrees_joueurs(joueurs, &carte);
+	const Uint64 avant = SDL_GetPerformanceCounter();
+	const duel_tour_fait fait = en_ligne_tour(joueurs[0], SDL_GetTicks());
+	const Uint64 duree = SDL_GetPerformanceCounter() - avant;
+	if (fait != DUEL_JOUEE && fait != DUEL_ATTEND)
+	{
+		ligne_finie();
+		return 0;
+	}
+	etat.ligne_attentes = fait == DUEL_ATTEND ? etat.ligne_attentes + 1 : 0;
+	if (fait == DUEL_ATTEND)
+	{
+		duel_bilan b;
+		en_ligne_bilan(&b);
+		if (etat.ligne_n_pauses < 48)
+			etat.ligne_pauses[etat.ligne_n_pauses] = (uint32_t)b.trame;
+		etat.ligne_n_pauses++;
+	}
+	etat.trames++;
+	etat.emulation_ticks += duree;
+	if (duree > etat.emulation_max)
+		etat.emulation_max = duree;
+	etat.fin_emulation = avant + duree;
+	if (!etat.ligne_sans_balayage)
+	{
+		if (etat.trames % 110 == 0)
+			verifier_rythme();
+		suivre_essai();
+	}
+	/* (une attente montre toujours l'image : calé sur l'écran, c'est elle qui fait durer le tour) */
+	if (fait == DUEL_ATTEND || !en_retard || etat.sautees >= 3)
+		ligne_montrer();
+	else
+		etat.sautees++;
+	return 0;
+}
+
 /* (bonus) Une trame de la borne du jukebox, ou une image de plus pendant la pause du lecteur */
 static int jukebox_trame(void)
 {
@@ -1917,7 +2156,7 @@ static void usage(void)
 {
 	fprintf(stderr, "Usage : %s [--roms CHEMIN] [--reglages FICHIER] [--plein-ecran | --fenetre]\n"
 		"        [--ecran N] [--donnees DOSSIER] [--duree S] [--capture F.bmp] [--mesure] [--depuis N]\n"
-		"        [--essai F]\n",
+		"        [--essai F] [--heberger | --rejoindre ADRESSE] [--preparer-bornes]\n",
 		machine ? machine->cle : "jeu");
 	exit(2);
 }
@@ -2356,10 +2595,89 @@ static void brancher_vitrines(void)
 	vitrines_brancher(n, v);
 }
 
+/* L'écran de préparation des bornes (2026-12-22, sa demande : le menu s'ouvre les bornes allumées, quitte à attendre avant) :
+ * à chaque tour de vitrines_preparer, tant que des démonstrations se calculent. Rend 1 si le joueur ferme la fenêtre. */
+static int dessiner_preparation(int faites, int total, void *contexte)
+{
+	const Uint32 *debut = (const Uint32 *)contexte;
+	SDL_Event e;
+	while (SDL_PollEvent(&e))
+	{
+		if (e.type == SDL_QUIT)
+		{
+			etat.quitter = 1;
+			return 1;
+		}
+		if (e.type == SDL_KEYDOWN && !e.key.repeat && e.key.keysym.scancode == SDL_SCANCODE_F11)
+			ecran_plein_ecran(!ecran_est_plein());
+	}
+	int l = 0, h = 0;
+	ecran_taille(&l, &h);
+	/* (à l'échelle d'une fenêtre de 1024 × 768, comme l'écran des ROM) */
+	const double k = h / 768.0 < l / 1024.0 ? h / 768.0 : l / 1024.0;
+#define P(v) ((int)((v) * k + 0.5))
+	const char *titre = T(T_BORNES_PREPARATION), *note = T(T_BORNES_UNE_FOIS);
+	char compte[32];
+	snprintf(compte, sizeof(compte), "%d / %d", faites, total);
+	ecran_degrade((SDL_Rect){ 0, 0, l, h }, 0xFF101828u, 0xFF05070Cu, 1);
+	const int y = h / 2 - P(70);
+	ecran_texte_lisse((l - ecran_texte_lisse_largeur(titre, P(38), 1)) / 2, y, P(38), 1, 0xFFFFFFu, titre);
+	ecran_texte_lisse((l - ecran_texte_lisse_largeur(note, P(22), 0)) / 2, y + P(58), P(22), 0, 0xB8C4D8u, note);
+	/* la barre : les calculs finis, et celui en cours qui avance doucement (une démonstration prend quelques secondes) */
+	const SDL_Rect barre = { (l - P(520)) / 2, y + P(110), P(520), P(14) };
+	const double s = (SDL_GetTicks() - *debut) / 1000.0, en_cours = faites < total ? 1 - 1 / (1 + s / 8) : 0;
+	const double part = total > 0 ? (faites + en_cours * (total - faites)) / total : 1;
+	ecran_panneau(barre, 0xFF202A3Cu);
+	ecran_panneau((SDL_Rect){ barre.x, barre.y, (int)(barre.w * (part < 1 ? part : 1)), barre.h }, 0xFF2F6FD0u);
+	ecran_texte_lisse((l - ecran_texte_lisse_largeur(compte, P(22), 1)) / 2, barre.y + P(30), P(22), 1, 0xFFFFFFu, compte);
+#undef P
+	/* (une capture demandée, sans personne devant : l'écran aussi, au premier calcul fini, à côté d'elle) */
+	static int capture_faite;
+	if (etat.capture && faites > 0 && !capture_faite)
+	{
+		char chemin[1100];
+		snprintf(chemin, sizeof(chemin), "%s.preparation.bmp", etat.capture);
+		capture_faite = 1;
+		if (ecran_capture(chemin) == 0)
+			fprintf(stderr, "capture : %s\n", chemin);
+	}
+	ecran_presenter();
+	return 0;
+}
+
+/* Les vitrines de tous les jeux lues, ou calculées derrière l'écran de préparation, avant que le menu ne s'ouvre */
+static void preparer_bornes(void)
+{
+	Uint32 debut = SDL_GetTicks();
+	vitrines_preparer(dessiner_preparation, &debut);
+}
+
+/* « --preparer-bornes » (l'installation, 2026-12-22) : les vitrines de tous les jeux relues ou calculées, sans fenêtre ; un jeu
+ * dont les ROM manquent est laissé (sa vitrine se fera au lancement). Rend 0. */
+static int preparer_bornes_sans_fenetre(void)
+{
+	const int n = collection ? (collection->n < VITRINES_MAX ? collection->n : VITRINES_MAX) : 1;
+	if (!collection)
+	{
+		machine = jeu->machine;
+		dossier_jeu(0, dossier_donnees, sizeof(dossier_donnees));
+		chercher_roms(0);
+	}
+	/* (aucun jeu ouvert : les ROM de chacun, trouvées par jeu_au_lancement ou ci-dessus, ou sa règle) */
+	rang_jeu = -1;
+	brancher_vitrines();
+	vitrines_preparer(NULL, NULL);
+	for (int k = 0; k < n; k++)
+		printf("borne %s : %s\n", collection ? cles_jeux[k] : machine->cle, vitrine_prete(k) ? "prête" : "sans démonstration (ROM ?)");
+	vitrines_fermer();
+	return 0;
+}
+
 /* Les options de la ligne de commande qui ne sont pas des réglages */
 typedef struct lancement {
 	const char *essai, *apercus, *vitrine;
 	unsigned long parent;
+	int preparer;                       /* --preparer-bornes */
 } lancement;
 
 static void lire_options(int argc, char **argv, lancement *l)
@@ -2382,10 +2700,13 @@ static void lire_options(int argc, char **argv, lancement *l)
 		else if (!strcmp(a, "--mesure")) etat.mesure = 1;
 		else if (!strcmp(a, "--depuis")) etat.depuis = etat.depuis_ligne = (uint32_t)strtoul(SUIVANT(), NULL, 10);
 		else if (!strcmp(a, "--essai")) l->essai = SUIVANT();
+		else if (!strcmp(a, "--heberger")) options.heberger = 1;
+		else if (!strcmp(a, "--rejoindre")) options.rejoindre = SUIVANT();
 		else if (!strcmp(a, "--donnees")) options.donnees = SUIVANT();
 		else if (!strcmp(a, "--apercus")) l->apercus = SUIVANT();
 		else if (!strcmp(a, "--vitrine")) l->vitrine = SUIVANT();
 		else if (!strcmp(a, "--parent")) l->parent = strtoul(SUIVANT(), NULL, 10);
+		else if (!strcmp(a, "--preparer-bornes")) l->preparer = 1;
 		else usage();
 #undef SUIVANT
 	}
@@ -2504,6 +2825,10 @@ static int calculer_a_cote(const frontal_collection *col, int rang, const lancem
 static int mettre_sous_tension(void)
 {
 	char marque[128];
+	/* (en ligne) les interrupteurs de l'hôte, et rien d'autre que la borne */
+	const uint32_t dsw = etat.ligne ? en_ligne_dsw() : reglages_dsw(&regl);
+	if (etat.ligne)
+		modes_choisir(MODE_AUCUN, 0);
 	marque_partie(marque, sizeof(marque));
 	etat.marque_rembobinage = 0;
 	etat.marque_ralenti = etat.marque_pas = etat.marque_run_ahead = 0;
@@ -2567,7 +2892,7 @@ static int mettre_sous_tension(void)
 		marquer_entrainement();
 	}
 	etat.debug_boss = -1;
-	if (!repris && frontal_coeur_ouvrir(machine, reglages_dsw(&regl)) != 0)
+	if (!repris && frontal_coeur_ouvrir(machine, dsw) != 0)
 	{
 		fprintf(stderr, "coeur : impossible de créer la pile de la borne\n");
 		return 1;
@@ -2596,6 +2921,29 @@ static int mettre_sous_tension(void)
 	}
 	etat.remise = 0;
 	amorcer_son();
+	if (etat.ligne)
+	{
+		/* les deux bornes partent de leur premier VBLANK, à la vitesse d'origine */
+		int code = 0;
+		char texte[96];
+		if (machine->accelerer)
+			machine->accelerer(machine->contexte, 1);
+		temps_regler(100, 100, 0);
+		temps_accelerer(0);
+		etat.ligne_attentes = 0;
+		if (frontal_coeur_trame(&code) != 1 || en_ligne_commencer(regl.delai_en_ligne, NULL, ligne_trame, NULL, SDL_GetTicks()) != 0)
+		{
+			en_ligne_arreter();
+			ligne_finie();
+			return 0;
+		}
+		file_son();
+		snprintf(texte, sizeof(texte), TM(TM_L_VOUS), en_ligne_joueur() + 1);
+		message(texte);
+		etat.message_fin = (SDL_GetTicks() + 5000u) | 1u;
+		etat.ligne_n_pauses = 0;
+	fprintf(stderr, "en ligne : partie commencée, joueur %d, interrupteurs %04X (%u ms)\n", en_ligne_joueur() + 1, (unsigned)dsw, essai_ms());
+	}
 	return 0;
 }
 
@@ -2605,6 +2953,11 @@ static int jouer(void)
 	int code = 0;
 	while (!etat.quitter && !etat.remise)
 	{
+		if (etat.ligne)
+		{
+			code = trame_en_ligne();
+			continue;
+		}
 		if (etat.jukebox)
 		{
 			/* (bonus) la borne du jukebox joue, le menu ouvert sur sa page ; le menu fermé, la partie reprend */
@@ -2678,7 +3031,16 @@ static void arreter(int code)
 		jukebox_fermer();
 	scores_garder();
 	/* (la borne qui n'a pas tourné depuis l'ouverture du jeu : sa partie gardée reste telle quelle) */
-	if (etat.quitter && code == 0 && sauvegardes_possibles() && etat.trames != trames_ouverture)
+	/* (en ligne : la partie d'ici est déjà gardée, celle à deux ne se reprend pas) */
+	const int en_ligne = etat.ligne;
+	if (etat.quitter)
+	{
+		en_ligne_arreter();
+		if (en_ligne)
+			ligne_dire_bilan();
+		etat.ligne = 0;
+	}
+	if (etat.quitter && !en_ligne && code == 0 && sauvegardes_possibles() && etat.trames != trames_ouverture)
 		sauver_en_quittant();
 	frontal_coeur_fermer();
 	if (code != 0)
@@ -2774,7 +3136,7 @@ static void tout_fermer(void)
 
 static int lancer(const frontal_jeu *seul, const frontal_collection *col, int premier, int argc, char **argv)
 {
-	lancement l = { NULL, NULL, NULL, 0 };
+	lancement l = { NULL, NULL, NULL, 0, 0 };
 	jeu = seul;
 	collection = col;
 	memset(&etat, 0, sizeof(etat));
@@ -2787,6 +3149,8 @@ static int lancer(const frontal_jeu *seul, const frontal_collection *col, int pr
 	const int rang = col ? jeu_au_lancement(col, premier, l.apercus != NULL) : 0;
 	if (l.apercus || l.vitrine)
 		return calculer_a_cote(col, rang, &l);
+	if (l.preparer)
+		return preparer_bornes_sans_fenetre();
 	if (l.essai)
 	{
 		lire_essai(l.essai);
@@ -2811,6 +3175,7 @@ static int lancer(const frontal_jeu *seul, const frontal_collection *col, int pr
 		entrees_essai_commencer();
 	ouvrir_son();
 	brancher_vitrines();
+	preparer_bornes();
 	installer_jeu();
 	etat.depart = SDL_GetPerformanceCounter();
 	etat.prochaine = etat.depart;
@@ -2828,6 +3193,15 @@ static int lancer(const frontal_jeu *seul, const frontal_collection *col, int pr
 		else if (sauvegardes_possibles() && sauvegardes_entete(SAUVEGARDE_CONTINUER))
 			menu_ouvrir_continuer();
 		choix_au_lancement = 0;
+		if (en_ligne_possible(machine) && (options.heberger || options.rejoindre))
+		{
+			if (options.rejoindre)
+				snprintf(regl.adresse_en_ligne, sizeof(regl.adresse_en_ligne), "%s", options.rejoindre);
+			menu_ouvrir_ligne();
+			ligne_geste(options.rejoindre ? LIGNE_REJOINDRE : LIGNE_HEBERGER);
+			options.heberger = 0;
+			options.rejoindre = NULL;
+		}
 		while (!etat.quitter)
 		{
 			if (mettre_sous_tension() != 0)

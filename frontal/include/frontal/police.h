@@ -1,6 +1,6 @@
 /*
  * frontal : une petite police de 5 × 7 points, dessinée pour ArcRecomp (voir police.c).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef FRONTAL_POLICE_H
 #define FRONTAL_POLICE_H

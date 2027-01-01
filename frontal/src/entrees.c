@@ -1,9 +1,11 @@
 /*
  * frontal : clavier, manettes et souris (voir entrees.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/entrees.h"
+#include "frontal/salon.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #define MANETTES 2
@@ -401,6 +403,184 @@ static int direction_manette(void)
 	return NAV_RIEN;
 }
 
+/* La direction tenue à la manette, avec répétition : NAV_RIEN entre deux coups */
+static int direction_repetee(void)
+{
+	const int d = capture ? NAV_RIEN : direction_manette();
+	const Uint32 maintenant = SDL_GetTicks();
+	if (d != direction_tenue)
+	{
+		direction_tenue = d;
+		if (d != NAV_RIEN)
+			derniere_manette = 1;
+		prochaine_repetition = maintenant + REPETITION_PREMIERE;
+		return d;
+	}
+	if (d == NAV_RIEN || (Sint32)(maintenant - prochaine_repetition) < 0)
+		return NAV_RIEN;
+	prochaine_repetition = maintenant + REPETITION_SUIVANTE;
+	return d;
+}
+
+/* etat : 1 ouverte, 2 validée, 3 abandonnée ; manette : commencée à la manette (les directions écrivent, pas de clavier à l'écran) */
+/* code : un code de salon, et rien d'autre */
+static struct { int etat, avaler, manette, code; char texte[64]; } saisie;
+
+static void saisie_ajouter(const char *s)
+{
+	size_t n = strlen(saisie.texte);
+	for (; *s && n + 1 < sizeof(saisie.texte); s++)
+	{
+		if (saisie.code)
+		{
+			const char signe = (char)SDL_toupper(*s);
+			if (n < SALON_LONGUEUR && strchr(SALON_SIGNES, signe))
+				saisie.texte[n++] = signe;
+			continue;
+		}
+		const char c = *s == ';' || *s == ',' ? '.' : *s;       /* (le point sans Maj en AZERTY) */
+		if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '.' || c == ':' || c == '-')
+			saisie.texte[n++] = c;
+	}
+	saisie.texte[n] = 0;
+}
+
+static void saisie_finir(int etat)
+{
+	if (etat == 2 && saisie.code && strlen(saisie.texte) != SALON_LONGUEUR)
+		return;
+	saisie.etat = etat;
+	SDL_StopTextInput();
+}
+
+/* Sans clavier : haut et bas changent le dernier signe, droite en ajoute un, gauche l'efface */
+static void saisie_direction(int d)
+{
+	const char *const signes = saisie.code ? SALON_SIGNES : "0123456789.";
+	const char premier[2] = { signes[0], 0 };
+	const int nombre = (int)strlen(signes);
+	const size_t n = strlen(saisie.texte);
+	if (d == NAV_DROITE || (!n && (d == NAV_HAUT || d == NAV_BAS)))
+		saisie_ajouter(premier);
+	else if (d == NAV_GAUCHE && n)
+		saisie.texte[n - 1] = 0;
+	else if (d == NAV_HAUT || d == NAV_BAS)
+	{
+		const char *p = strchr(signes, saisie.texte[n - 1]);
+		const int i = p ? (int)(p - signes) : 0;
+		saisie.texte[n - 1] = signes[(i + (d == NAV_HAUT ? 1 : nombre - 1)) % nombre];
+	}
+}
+
+/* Rend 1 si l'évènement est pour la saisie */
+static int saisie_evenement(const SDL_Event *e)
+{
+	if (e->type == SDL_TEXTINPUT)
+	{
+		if (!saisie.avaler && !saisie.code)
+			saisie_ajouter(e->text.text);
+		saisie.avaler = 0;
+		return 1;
+	}
+	if (e->type == SDL_CONTROLLERBUTTONDOWN)
+	{
+		if (e->cbutton.button == SDL_CONTROLLER_BUTTON_A || e->cbutton.button == SDL_CONTROLLER_BUTTON_START)
+			saisie_finir(2);
+		else if (e->cbutton.button == SDL_CONTROLLER_BUTTON_B)
+			saisie_finir(3);
+		return 1;
+	}
+	if (e->type != SDL_KEYDOWN)
+		return e->type == SDL_MOUSEBUTTONDOWN || e->type == SDL_MOUSEWHEEL;
+	const int s = e->key.keysym.scancode;
+	const size_t n = strlen(saisie.texte);
+	saisie.avaler = 0;
+	if (s == SDL_SCANCODE_RETURN || s == SDL_SCANCODE_KP_ENTER)
+		saisie_finir(2);
+	else if (s == SDL_SCANCODE_ESCAPE)
+		saisie_finir(3);
+	else if (s == SDL_SCANCODE_BACKSPACE && n)
+		saisie.texte[n - 1] = 0;
+	else if (s == SDL_SCANCODE_UP || s == SDL_SCANCODE_DOWN || s == SDL_SCANCODE_LEFT || s == SDL_SCANCODE_RIGHT)
+		saisie_direction(s == SDL_SCANCODE_UP ? NAV_HAUT : s == SDL_SCANCODE_DOWN ? NAV_BAS : s == SDL_SCANCODE_LEFT ? NAV_GAUCHE : NAV_DROITE);
+	else if (s == SDL_SCANCODE_V && (e->key.keysym.mod & KMOD_CTRL))
+	{
+		char *colle = SDL_GetClipboardText();
+		if (colle)
+			saisie_ajouter(colle);
+		SDL_free(colle);
+	}
+	else if (!(e->key.keysym.mod & (KMOD_SHIFT | KMOD_CTRL | KMOD_ALT | KMOD_GUI)))
+	{
+		/* les chiffres du haut (AZERTY compris) et le point viennent de la touche ; le texte qui la suit, « é » ou « 2 », est avalé */
+		const SDL_Keycode k = e->key.keysym.sym;
+		const int chiffre = s >= SDL_SCANCODE_1 && s <= SDL_SCANCODE_0;
+		if (chiffre || k == '.' || k == ';')
+		{
+			const char c[2] = { (char)(!chiffre ? '.' : s == SDL_SCANCODE_0 ? '0' : '1' + s - SDL_SCANCODE_1), 0 };
+			saisie_ajouter(c);
+			saisie.avaler = !saisie.manette;
+			return 1;
+		}
+	}
+	/* (à la manette, et pour un code : la touche seule, Maj ou pas) */
+	if ((saisie.manette || saisie.code) && !(e->key.keysym.mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI)))
+	{
+		const SDL_Keycode k = e->key.keysym.sym;
+		const char c[2] = { (char)(saisie.code && s >= SDL_SCANCODE_1 && s <= SDL_SCANCODE_9 ? '1' + s - SDL_SCANCODE_1 : k > ' ' && k < 127 ? k : s == SDL_SCANCODE_KP_0 ? '0' : s >= SDL_SCANCODE_KP_1 && s <= SDL_SCANCODE_KP_9
+			? '1' + s - SDL_SCANCODE_KP_1 : s == SDL_SCANCODE_KP_PERIOD ? '.' : 0), 0 };
+		saisie_ajouter(c);
+	}
+	return 1;
+}
+
+static void saisie_ouvrir(const char *texte, int code)
+{
+	memset(&saisie, 0, sizeof(saisie));
+	saisie.code = code;
+	saisie_ajouter(texte);
+	saisie.etat = 1;
+	saisie.manette = derniere_manette;
+	/* une direction déjà tenue n'écrit rien */
+	direction_tenue = direction_manette();
+	prochaine_repetition = SDL_GetTicks() + REPETITION_PREMIERE;
+	if (saisie.manette)
+		SDL_StopTextInput();          /* (les touches d'un clavier passent alors par SDL_KEYDOWN seul) */
+	else
+		SDL_StartTextInput();
+}
+
+void entrees_saisie_commencer(const char *texte) { saisie_ouvrir(texte, 0); }
+void entrees_saisie_code(void) { saisie_ouvrir("", 1); }
+
+int entrees_a_la_manette(void)
+{
+	return derniere_manette;
+}
+
+const char *entrees_saisie_texte(void)
+{
+	return saisie.texte;
+}
+
+int entrees_saisie(char *texte, size_t taille, int *valide)
+{
+	*valide = -1;
+	if (saisie.etat == 1)
+	{
+		const int d = direction_repetee();
+		if (d != NAV_RIEN)
+			saisie_direction(d);
+	}
+	snprintf(texte, taille, "%s", saisie.texte);
+	if (saisie.etat == 1)
+		return 1;
+	if (saisie.etat)
+		*valide = saisie.etat == 2;
+	saisie.etat = 0;
+	return 0;
+}
+
 static void fin_capture(int32_t lien)
 {
 	capture = 0;
@@ -411,6 +591,8 @@ void entrees_evenement(const SDL_Event *e)
 {
 	/* pendant un essai, la vraie souris ne compte pas : le pointeur posé sur la fenêtre choisirait une ligne */
 	if (essai && (e->type == SDL_MOUSEMOTION || e->type == SDL_MOUSEBUTTONDOWN || e->type == SDL_MOUSEWHEEL))
+		return;
+	if (saisie.etat == 1 && saisie_evenement(e))
 		return;
 	switch (e->type)
 	{
@@ -584,22 +766,11 @@ int entrees_navigation(void)
 {
 	relacher_sens();
 	/* les directions tenues à la manette, avec répétition */
-	const int d = capture ? NAV_RIEN : direction_manette();
-	const Uint32 maintenant = SDL_GetTicks();
-	if (d != direction_tenue)
+	if (saisie.etat != 1)
 	{
-		direction_tenue = d;
+		const int d = direction_repetee();
 		if (d != NAV_RIEN)
-		{
-			derniere_manette = 1;
 			pousser(d);
-			prochaine_repetition = maintenant + REPETITION_PREMIERE;
-		}
-	}
-	else if (d != NAV_RIEN && (Sint32)(maintenant - prochaine_repetition) >= 0)
-	{
-		pousser(d);
-		prochaine_repetition = maintenant + REPETITION_SUIVANTE;
 	}
 	if (!n_nav)
 		return NAV_RIEN;

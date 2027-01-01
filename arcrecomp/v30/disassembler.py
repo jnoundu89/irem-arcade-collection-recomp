@@ -6,7 +6,7 @@ Description : décodeur du NEC V30 (mode natif), avec opérandes structurés, fl
 Version :     0.1.0
 Créé :        08-12-2026
 Modifié :     08-12-2026
-Auteur :      ArcRecomp (portage en Python)
+Auteur :      Mudora (portage en Python)
 
 Portage de src/devices/cpu/nec/necdasm.cpp et necdasm.h de MAME 0.289 (BSD-3-Clause ; necdasm.cpp :
 copyright Aaron Giles, écrit pour l'i386 par Ville Linde et converti au NEC-V par Aaron Giles ; necdasm.h :

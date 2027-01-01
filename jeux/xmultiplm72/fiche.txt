@@ -1,0 +1,163 @@
+# Fiche de X Multiply pour le frontal d'ArcRecomp. Des données seulement : aucun octet de ROM. Compilée dans l'exécutable. Format :
+# frontal/include/frontal/fiche.h. Les adresses sont celles du bus du V30 (RAM de travail en 0x80000).
+
+[jeu]
+nom = X Multiply
+annee = 1989
+editeur = Irem
+
+[boutons]
+# Les clés vont par position, les mêmes dans les jeux de la collection Irem. Sans arme, les deux boutons font le même tir (mesuré le
+# 2026-12-23, appuis seuls et répétés au niveau 1) ; avec une arme : pas mesuré.
+bouton1 = bouton_a | Tir | Fire
+bouton2 = bouton_b | Tir (second bouton) | Fire (second button)
+# Le mot en 0x800B0 est le mode en cours : 2 chargement, 4 départ, 6 le jeu (et la démonstration), 8 le passage au second tour, 0x0C
+# crédit, 0x0E classement, 0x10 titre, 0x12 CONTINUE. L'octet 0x80984 : bit 7 une partie, bit 4 la démonstration (relevé le
+# 2026-12-23 sur demo et aleatoire). Départ met en pause en jeu seulement.
+pause_depart = 0x800B0:2 = 6 si 0x80984:1 & 0x90 = 0x80
+
+[lieu]
+# Sept niveaux, de 0 à 6, sur deux tours
+niveau = 0x80980:1 + 1
+tour = 0x80986:1
+
+[vitrine]
+# Ce que le menu montre du jeu : le bleu du logo ; le logo, le haut de l'écran titre à la trame 1000 (demo). La scène du carrousel : la
+# quatrième démonstration, le serpent, du VBLANK 9 756 au 11 164 (« GAME OVER » s'éteint au 9 612, l'écran baisse au 11 172). Le
+# bruit de la pièce : la commande que le jeu envoie à chaque crédit.
+accent = 0x20A8F0
+logo = 1000 | 0, 10, 384, 56
+demo = 9756, 1409
+piece = 0x28
+
+[infos]
+# 0x80984 : 0x80 en jeu, 0xC0 juste avant la fin d'un niveau, 0x40 pendant la fin d'un tour (mode 8), 0x10 la démo ; après la fin,
+# 0x40 reste au classement et au crédit : hors partie
+partie = 0x80984:1 & 0xC0 != 0 si 0x80984:1 & 0x10 = 0 et 0x800B0:2 dans 2-8
+score = 0x80990:4 bcd
+vies = 0x809FD:1 - 1
+tour = 0x80986:1
+# La routine de l'objet du vaisseau (0x81100) : 0x2373 en vol, 0x26DE la mort
+vaisseau = 0x81100:2
+
+[scores]
+# Le meilleur score du bandeau (BCD, quatre octets) en 0x80998, puis les cinq fiches de 14 octets du classement (le score, le nom sur
+# dix lettres), recopiées de la ROM au démarrage (relevé le 2026-12-23 sur « aleatoire »).
+debut = 0x8099C
+taille = 70
+trame = 520
+meilleur = 0x80998, 4
+
+[entrainement]
+# Relevé le 2026-12-23. La partie commence quand le mode passe à 6 avec le bit 2 de 0x80985 (posé au départ seulement, ni par une
+# réapparition ni par CONTINUE ; à deux, le bit 0 est mis aussi : pas d'entraînement). Le décor du niveau 1 est alors déjà chargé :
+# on écrit donc le niveau d'avant et « niveau franchi » (bit 5 de 0x80985), et le programme passe de lui-même au niveau voulu.
+apres = 600
+debut_partie = 0x800B0:2 = 6 si 0x80985:1 & 0x05 = 0x04
+en_jeu = 0x81100:2 = 0x2373
+choix = niveau | partie | 0x80980:1 | Départ | Start | 0xFF=niveau 1/stage 1, 0=niveau 2/stage 2, 1=niveau 3/stage 3, 2=niveau 4/stage 4, 3=niveau 5/stage 5, 4=niveau 6/stage 6, 5=niveau 7/stage 7
+avec = niveau | 0x80985:1 = 0x20
+vies = 0x809FD:1 = 3
+# L'énergie (0x81128, 1 au départ) : le vaisseau explose quand elle tombe à 0
+tenir = invulnerable | 0x81128:2 = 0x10 | Invulnérable | Invulnerable
+
+[temps]
+# Les trames ralenties de « partie » (165 999 trames) : 722 à la vitesse d'origine, aucune avec un processeur deux fois plus rapide.
+facteur_sans_ralentissements = 2
+
+[succes]
+evenement = mort | vaisseau passe à 0x26DE
+evenement = niveau_franchi | niveau monte
+succes = niveau_1 | niveau passe à 2 | Niveau 1 franchi | Stage 1 cleared
+succes = niveau_2 | niveau passe à 3 | Niveau 2 franchi | Stage 2 cleared
+succes = niveau_3 | niveau passe à 4 | Niveau 3 franchi | Stage 3 cleared
+succes = niveau_4 | niveau passe à 5 | Niveau 4 franchi | Stage 4 cleared
+succes = niveau_5 | niveau passe à 6 | Niveau 5 franchi | Stage 5 cleared
+succes = niveau_6 | niveau passe à 7 | Niveau 6 franchi | Stage 6 cleared
+succes = tour_1 | tour passe à 1 | Premier tour fini | First loop cleared
+succes = jeu_fini | tour passe à 2 | Le jeu fini | Game cleared
+succes = sans_mort | tour passe à 1 et sans mort depuis partie | Un tour sans perdre une vie | A loop without losing a life
+succes = sans_egratignure | niveau_franchi et sans mort depuis niveau | Un niveau sans une égratignure | A stage without a scratch
+succes = score_50k | score atteint 50000 | 50 000 points | 50,000 points
+succes = score_100k | score atteint 100000 | 100 000 points | 100,000 points
+succes = score_250k | score atteint 250000 | 250 000 points | 250,000 points
+statistique = parties | compte partie | Parties commencées | Games started
+statistique = vies_perdues | compte mort | Vies perdues | Lives lost
+statistique = niveaux_franchis | compte niveau_franchi | Niveaux franchis | Stages cleared
+statistique = meilleur_niveau | plus grand niveau | Meilleur niveau atteint | Best stage reached
+statistique = meilleur_score | plus grand score | Meilleur score | Best score
+
+[son]
+# Le jukebox (bonus). La liste est mesurée le 2026-12-23 : dans le lieu calme (ci-dessous), chaque commande 0x00 à 0xFF jouée seule
+# par le rejeu, précédée de 0x20, les notes du YM2151 relevées : 0x00 à 0x0F, seize airs et musiques distincts ; 0x28 à 0x9D, des
+# bruitages d'une voix, ceux de une ou deux notes laissés de côté. Les noms viennent des commandes que le jeu envoie dans « partie »
+# (--journal-commandes) : 0x08 au titre ; 0x04 au départ de chaque niveau, puis sa musique ; 0x03 plus loin dans le niveau 3 ; 0x0F
+# aux boss ; 0x06 au boss battu ; 0x07 à la fin de chaque tour ; 0x05 à la saisie du nom ; dans
+# « aleatoire » : 0x0B à la fin de partie, 0x0A à l'écran « Continue », et 0x04 à chaque réapparition.
+calme_dip = sons_demo=non
+calme_piece = 1000
+calme_pret = 1100
+arret = 0x20
+# Le quatrième champ : entrée + boucle, ou la durée, en secondes (frontal/outils/mesurer_boucles.py, 300 s d'écoute).
+# 0x03 et 0x02 restent sans durée : ce que l'outil en dit suit la longueur de l'écoute
+air = 0x08 | Titre | Title | 14.31
+air = 0x04 | Départ du niveau | Stage start | 3.21
+musique = 0x0D | Niveau 1 | Stage 1 | 6.40 + 70.08
+musique = 0x00 | Niveau 2 | Stage 2 | 0.00 + 158.19
+musique = 0x09 | Niveau 3, début | Stage 3, start | 0.00 + 25.49
+musique = 0x03 | Niveau 3, suite | Stage 3, continued
+musique = 0x02 | Niveau 4 | Stage 4
+musique = 0x01 | Niveau 5 | Stage 5 | 0.00 + 47.79
+musique = 0x0E | Niveau 6 | Stage 6 | 0.00 + 62.61
+musique = 0x0C | Niveau 7 | Stage 7 | 0.00 + 52.73
+musique = 0x0F | Boss | Boss | 0.00 + 53.55
+air = 0x06 | Niveau franchi | Stage cleared | 12.21
+musique = 0x07 | Fin du tour | Loop ending | 31.30 + 3.52
+musique = 0x05 | Saisie du nom | Name entry | 0.00 + 32.08
+air = 0x0B | Fin de partie | Game over | 4.77
+air = 0x0A | Continuer | Continue | 11.13
+bruitage = 0x28 | Bruitage 1 | Sound effect 1
+bruitage = 0x2C | Bruitage 2 | Sound effect 2
+bruitage = 0x2D | Bruitage 3 | Sound effect 3
+bruitage = 0x2F | Bruitage 4 | Sound effect 4
+bruitage = 0x30 | Bruitage 5 | Sound effect 5
+bruitage = 0x31 | Bruitage 6 | Sound effect 6
+bruitage = 0x32 | Bruitage 7 | Sound effect 7
+bruitage = 0x33 | Bruitage 8 | Sound effect 8
+bruitage = 0x34 | Bruitage 9 | Sound effect 9
+bruitage = 0x35 | Bruitage 10 | Sound effect 10
+bruitage = 0x37 | Bruitage 11 | Sound effect 11
+bruitage = 0x38 | Bruitage 12 | Sound effect 12
+bruitage = 0x39 | Bruitage 13 | Sound effect 13
+bruitage = 0x40 | Bruitage 14 | Sound effect 14
+bruitage = 0x41 | Bruitage 15 | Sound effect 15
+bruitage = 0x43 | Bruitage 16 | Sound effect 16
+bruitage = 0x44 | Bruitage 17 | Sound effect 17
+bruitage = 0x46 | Bruitage 18 | Sound effect 18
+bruitage = 0x48 | Bruitage 19 | Sound effect 19
+bruitage = 0x49 | Bruitage 20 | Sound effect 20
+bruitage = 0x4C | Bruitage 21 | Sound effect 21
+bruitage = 0x4D | Bruitage 22 | Sound effect 22
+bruitage = 0x4E | Bruitage 23 | Sound effect 23
+bruitage = 0x50 | Bruitage 24 | Sound effect 24
+bruitage = 0x51 | Bruitage 25 | Sound effect 25
+bruitage = 0x53 | Bruitage 26 | Sound effect 26
+bruitage = 0x57 | Bruitage 27 | Sound effect 27
+bruitage = 0x58 | Bruitage 28 | Sound effect 28
+bruitage = 0x59 | Bruitage 29 | Sound effect 29
+bruitage = 0x5A | Bruitage 30 | Sound effect 30
+bruitage = 0x5B | Bruitage 31 | Sound effect 31
+bruitage = 0x5C | Bruitage 32 | Sound effect 32
+bruitage = 0x5D | Bruitage 33 | Sound effect 33
+bruitage = 0x5E | Bruitage 34 | Sound effect 34
+bruitage = 0x62 | Bruitage 35 | Sound effect 35
+bruitage = 0x64 | Bruitage 36 | Sound effect 36
+bruitage = 0x66 | Bruitage 37 | Sound effect 37
+bruitage = 0x6C | Bruitage 38 | Sound effect 38
+bruitage = 0x6D | Bruitage 39 | Sound effect 39
+bruitage = 0x73 | Bruitage 40 | Sound effect 40
+bruitage = 0x8E | Bruitage 41 | Sound effect 41
+bruitage = 0x98 | Bruitage 42 | Sound effect 42
+bruitage = 0x99 | Bruitage 43 | Sound effect 43
+bruitage = 0x9A | Bruitage 44 | Sound effect 44
+bruitage = 0x9B | Bruitage 45 | Sound effect 45

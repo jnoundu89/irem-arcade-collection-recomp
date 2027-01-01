@@ -1,5 +1,5 @@
-# license:BSD-3-Clause
-# copyright-holders:ArcRecomp
+# license:GPL-3.0
+# copyright-holders:Mudora
 """
 Nom :         roms.py
 Description : le chargeur commun des ROM d'un jeu, conduit par la description de son ensemble MAME (ROM_START) :
@@ -7,7 +7,7 @@ Description : le chargeur commun des ROM d'un jeu, conduit par la description de
 Version :     0.1.0
 Créé :        10-12-2026
 Modifié :     10-12-2026
-Auteur :      ArcRecomp
+Auteur :      Mudora
 
 Commun à toutes les cartes. Ce qui est propre à une famille (l'espace du V30 des cartes Irem, la table C de leur banc :
 irem/roms.py ; l'espace du 68000 de la Neo Geo...) s'appuie sur ce module.

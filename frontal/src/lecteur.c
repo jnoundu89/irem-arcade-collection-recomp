@@ -1,6 +1,6 @@
 /*
  * frontal : le lecteur du jukebox (voir lecteur.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/lecteur.h"
 

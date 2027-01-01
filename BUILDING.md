@@ -4,8 +4,8 @@ The build translates your ROMs to C, then compiles the result. It runs on Linux 
 
 ## What you need
 
-- All four ROM sets in one folder: `imgfight.zip`, `nspirit.zip`, `bchopper.zip` and `loht.zip` (see [ROMS.md](ROMS.md))
-- Python 3.10 or newer, and curl
+- All seven ROM sets in one folder: `imgfight.zip`, `nspirit.zip`, `bchopper.zip`, `loht.zip`, `xmultipl.zip` (the merged set), `dbreed.zip` and `hharry.zip` (see [ROMS.md](ROMS.md))
+- Python 3.11 or newer, and curl
 - Podman or Docker: the compilers run in a container, described in [Containerfile](Containerfile)
 - About 3 GB of free disk space
 
@@ -32,9 +32,9 @@ The folders named `build/` hold C code translated from your ROMs. They're ignore
 | Folder | Contents |
 |---|---|
 | `arcrecomp/` | The translator, from the arcade program to C |
-| `irem-m72/` | The M72 board, its i8751 microcontroller, the shared processor runtime and the YM2151 sound chip |
+| `cartes/irem-m72/` | The M72 board, its i8751 microcontroller, the shared processor runtime and the YM2151 sound chip |
 | `frontal/` | Window, menu, controls, saves and everything else around the games |
-| `imgfight/`, `nspirit/`, `bchopper/`, `loht/` | What is specific to each game: names, ROM list, settings |
-| `irem-collection/` | The four games put together |
+| `jeux/imgfight/`, `jeux/nspirit/`, `jeux/bchopper/`, `jeux/loht/`, `jeux/xmultiplm72/`, `jeux/dbreed/`, `jeux/hharry/` | What is specific to each game: names, ROM list, settings |
+| `collections/irem-collection/` | The seven games put together |
 
 Comments and names are in French.

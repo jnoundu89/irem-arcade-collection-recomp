@@ -1,7 +1,7 @@
 /*
  * frontal : la borne d'arcade d'un jeu dans le carrousel (carrousel.h), en pixel art : vue de face, et de trois quarts pour les
  * voisines. Un jeu d'une collection peut en donner une (frontal_jeu.borne) ; outils/bornes_c.py écrit ces tables.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef FRONTAL_BORNE_H
 #define FRONTAL_BORNE_H

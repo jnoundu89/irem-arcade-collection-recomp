@@ -1,6 +1,6 @@
 /*
  * frontal : le tableau des scores de la borne, gardé entre deux lancements (FRONTAL.md, section 3).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * La borne n'a pas de mémoire qui survit à la coupure : son tableau est en RAM, remis aux valeurs de la ROM à chaque
  * mise sous tension. La fiche du jeu dit où il est ([scores] debut, taille) et à quel VBLANK il a fini d'être remis

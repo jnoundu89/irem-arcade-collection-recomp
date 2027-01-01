@@ -1,7 +1,7 @@
 /*
  * frontal : la fenêtre, la mise à l'échelle de l'image de la borne, et le dessin à la résolution de la fenêtre (menu
  * moderne, surcouche du greffon).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Trois échelles :
  * - fidèle : l'image montrée au rapport de l'écran de la borne (4:3 pour R-Type) ; 1067 × 800 sur le Steam Deck ;
@@ -45,7 +45,9 @@ int ecran_texte_lisse(int x, int y, int taille, int gras, uint32_t rgb, const ch
 int ecran_texte_lisse_largeur(const char *texte, int taille, int gras);
 int ecran_lisse_interligne(int taille);
 /* (refonte du menu) Une image ARGB8888 (l × h ; alpha 0 transparent) dans le rectangle d, ou sa partie 'source' (NULL :
- * toute) ; lissée ou nette ; à la luminosité lum/255. 'fente' (0 à 31) : la texture gardée pour cet usage. */
+ * toute) ; lissée ou nette ; à la luminosité lum/255. 'fente' (0 à ECRAN_FENTES - 1) : la
+ * texture gardée pour cet usage. */
+#define ECRAN_FENTES 40
 void ecran_image(int fente, SDL_Rect d, const SDL_Rect *source, const uint32_t *pixels, int l, int h, int lisse,
 	int lum);
 /* La même, mise dans sa texture sans être dessinée (pour ecran_triangles) */

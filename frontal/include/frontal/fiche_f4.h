@@ -1,7 +1,7 @@
 /*
  * frontal : les sections de la fiche ajoutées par le lot F4 ([son], [succes], [modes]), lues dans le texte de la fiche
  * sans passer par fiche.c, qui les ignore.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Mêmes règles que fiche.c (fiche.h) : des sections [nom], des lignes « clé = valeur », « # » commence un commentaire
  * en début de ligne ou après une espace, et toute ligne non vide d'une section doit porter un « = ».

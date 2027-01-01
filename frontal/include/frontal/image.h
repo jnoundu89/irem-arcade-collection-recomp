@@ -1,6 +1,6 @@
 /*
  * frontal : une image tournée dans le sens de l'écran (une borne à écran vertical : rotation 90 ou 270).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef FRONTAL_IMAGE_H
 #define FRONTAL_IMAGE_H

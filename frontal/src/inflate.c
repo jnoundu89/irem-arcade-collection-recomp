@@ -1,6 +1,6 @@
 /*
  * frontal : décompression « deflate » (voir frontal/inflate.h), venue de rtype/ports/sdl (dettes de code, 2026-12-14).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Écrite d'après la RFC 1951 : blocs stockés, codes de Huffman fixes et dynamiques. Les codes sont décodés sous leur
  * forme canonique : pour chaque longueur, le nombre de codes et la liste des symboles rangés par longueur puis par

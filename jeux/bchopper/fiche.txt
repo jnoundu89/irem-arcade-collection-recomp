@@ -1,0 +1,175 @@
+# Fiche de Battle Chopper pour le frontal d'ArcRecomp. Des données seulement : aucun octet de ROM. Compilée dans l'exécutable
+# (ports/sdl/construire.sh). Format : frontal/include/frontal/fiche.h. Les adresses sont celles du bus du V30 (RAM de travail en
+# 0xA0000), relevées le 2026-12-17 dans notre rejeu, égal à MAME, sur demo, aleatoire, deux_joueurs et partie. Sans
+# [entrainement], [succes], [modes] ni [son] : à faire plus tard (PLAN-BATTLE-CHOPPER.md).
+
+[jeu]
+nom = Battle Chopper
+annee = 1987
+editeur = Irem
+
+[boutons]
+# bouton = clé (réglages) | texte français | texte anglais. Les clés vont par position (bouton_a, bouton_b, bouton_c), les mêmes
+# dans les quatre jeux de la collection Irem : leurs touches y sont communes (sa décision du 2026-12-18).
+bouton1 = bouton_a | Tir | Fire
+bouton2 = bouton_b | Missile | Missile
+# Le mot en 0xA0000 est la routine du mode en cours, comme sur R-Type. Attente : 0x0AC6 à 0x0DE1 (titre, scores), 0x0EAB et 0x0F04
+# (crédit). Partie : 0x1023 et 0x10AF (départ), 0x1212 (le jeu), 0x1284 à 0x12F4 (la mort), 0x12FA (la fin du jeu), 0x13E1 (la vie
+# suivante), 0x13FB (game over), 0x141D à 0x17AB (scores et saisie du nom), 0x1871 à 0x192D (CONTINUE, où le jeu attend Départ).
+# La démonstration passe par les mêmes modes que le jeu : 0xA0015 y vaut 1, et 0 dans une partie.
+pause_depart = 0xA0000:2 dans 0x1023-0x13E1 si 0xA0015:1 = 0
+
+[lieu]
+# La zone en cours, de 0 à 33 : six niveaux. Chaque boss tient la dernière zone de son niveau ; les seuils sont les premières zones
+# des niveaux 2 à 6. Le dernier boss est au bout de la zone 33.
+niveau = 0xA296E:1 + 1
+seuils = 5, 11, 18, 24, 29
+
+[infos]
+partie = 0xA0000:2 dans 0x1023-0x192D si 0xA0015:1 = 0
+# Le score est rangé en dizaines de points ; les vies en réserve, comme le bandeau les montre. Ceux du joueur 1.
+score = 0xA37B2:4 bcd x10
+vies = 0xA2964:1 - 1
+# L'état du jeu (0xA0000), pour les succès : 0x1212 en jeu, 0x1284 au début d'une mort, 0x12FA à la fin du jeu (relevés le
+# 2026-12-22 sur « aleatoire » et « partie »)
+mode = 0xA0000:2
+
+[scores]
+# Dix fiches de 12 octets (le score en BCD sur 3 octets, puis le nom), recopiées de la ROM au démarrage (VBLANK 487). Le meilleur
+# score du bandeau est rangé à part, en 0xA37BA (les trois octets du premier).
+debut = 0xA37C0
+taille = 120
+trame = 500
+meilleur = 0xA37BA, 3
+
+[entrainement]
+# Ce que l'entraînement pose dans la mémoire du jeu (relevé le 2026-12-22 dans notre rejeu, égal à MAME). Au démarrage, la
+# carte et le 8751 écrivent de tout : rien ne compte avant le VBLANK 600.
+apres = 600
+# La partie commence quand l'état du jeu (0xA0000) passe à 0x0F04 : la première pièce (VBLANK 1005 de « partie », le départ
+# suit à 1160) ; il n'y passe qu'une fois par partie (une partie continuée repart de 0x13E1). La zone (0xA296E, [lieu]) écrite
+# à ce moment tient jusqu'au départ : écrite à n'importe quelle trame de 1006 à 1200, elle fait partir du niveau voulu (mesuré :
+# cinq trames, même image).
+debut_partie = 0xA0000:2 = 0x0F04
+# En jeu : l'état 0x1212 (départ et chaque vie)
+en_jeu = 0xA0000:2 = 0x1212
+# Le niveau de départ : la première zone de chaque niveau ([lieu], seuils)
+choix = niveau | partie | 0xA296E:1 | Départ | Start | 0=niveau 1/stage 1, 5=niveau 2/stage 2, 11=niveau 3/stage 3, 18=niveau 4/stage 4, 24=niveau 5/stage 5, 29=niveau 6/stage 6
+# Vies infinies : le compteur (0xA2964) tenu à 3, sa valeur au départ (deux en réserve au bandeau)
+vies = 0xA2964:1 = 3
+[succes]
+# Une mort : l'état passe à 0x1284 (puis 0x13E1 pour la vie suivante, ou 0x13FB : la partie est finie). Le jeu fini : 0x12FA,
+# une fois, après le dernier boss (VBLANK 143974 de « partie »). Le score de la partie complète, invulnérable : 249 130.
+evenement = mort | mode passe à 0x1284
+evenement = niveau_franchi | niveau monte
+succes = niveau_1 | niveau passe à 2 | Niveau 1 franchi | Stage 1 cleared
+succes = niveau_2 | niveau passe à 3 | Niveau 2 franchi | Stage 2 cleared
+succes = niveau_3 | niveau passe à 4 | Niveau 3 franchi | Stage 3 cleared
+succes = niveau_4 | niveau passe à 5 | Niveau 4 franchi | Stage 4 cleared
+succes = niveau_5 | niveau passe à 6 | Niveau 5 franchi | Stage 5 cleared
+succes = jeu_fini | mode passe à 0x12FA | Le jeu fini | Game cleared
+succes = sans_mort | mode passe à 0x12FA et sans mort depuis partie | Sans perdre une vie | No life lost
+succes = sans_egratignure | niveau_franchi et sans mort depuis niveau | Un niveau sans une égratignure | A stage without a scratch
+succes = score_50k | score atteint 50000 | 50 000 points | 50,000 points
+succes = score_100k | score atteint 100000 | 100 000 points | 100,000 points
+succes = score_200k | score atteint 200000 | 200 000 points | 200,000 points
+statistique = parties | compte partie | Parties commencées | Games started
+statistique = vies_perdues | compte mort | Vies perdues | Lives lost
+statistique = niveaux_franchis | compte niveau_franchi | Niveaux franchis | Stages cleared
+statistique = meilleur_niveau | plus grand niveau | Meilleur niveau atteint | Best stage reached
+statistique = meilleur_score | plus grand score | Meilleur score | Best score
+[son]
+# Le jukebox (bonus). Pas de décompilation : la liste est mesurée le 2026-12-22. Dans le lieu calme (ci-dessous), chaque
+# commande 0x00 à 0xFF jouée seule par le rejeu (égal à MAME), précédée de 0x20 comme le fait le jeu (--son-commandes, avec
+# « 0x » : sans lui, le rejeu lit « 0C » comme 0), les notes du YM2151 relevées : 0x00 à 0x0F sont seize musiques distinctes ;
+# 0x2E à 0x83 et 0x96 des bruitages d'une voix ; rien entre 0x10 et 0x2D ; 0x65 et 0x75 identiques. Les noms viennent des
+# commandes que le jeu envoie lui-même dans « partie » et « aleatoire » (images à chaque changement) : la musique de chaque
+# niveau à sa première zone, 0x06 quand l'hélicoptère se pose devant la porte, 0x04 la seconde partie de chaque niveau, 0x07
+# les boss, 0x0E le vol de la fin, 0x09 « THE END » et chaque fin de partie. Les bruitages de une ou deux notes sont laissés
+# de côté. Aucun octet de ROM.
+#
+# Le lieu calme : sons de démo coupés, la pièce au VBLANK 1000 ; aucune note ensuite (relevé : 1100 à 3000).
+calme_dip = sons_demo=non
+calme_piece = 1000
+calme_pret = 1100
+# « Tout arrêter » : ce que le jeu envoie avant chaque musique
+arret = 0x20
+#
+# genre = commande | nom français | nom anglais | durées (entrée + boucle, ou l'air entier, en secondes : frontal/outils/
+# mesurer_boucles.py, 300 s d'écoute)
+musique = 0x0F | Titre | Title | 0.00 + 7.47
+air = 0x0D | Départ | Start | 12.05
+musique = 0x05 | Niveau 1 | Stage 1 | 0.00 + 54.49
+musique = 0x0C | Niveau 2 | Stage 2 | 0.00 + 66.79
+musique = 0x03 | Niveau 3 | Stage 3 | 0.00 + 24.61
+musique = 0x08 | Niveau 4 | Stage 4 | 0.00 + 58.93
+musique = 0x00 | Niveau 5 | Stage 5 | 0.00 + 51.79
+musique = 0x02 | Niveau 6 | Stage 6 | 0.00 + 91.09
+musique = 0x06 | Atterrissage | Landing | 3.54 + 1.73
+musique = 0x04 | Seconde partie du niveau | Stage, second part | 0.00 + 5.66
+musique = 0x07 | Boss | Boss | 11.66 + 11.64
+air = 0x0A | Niveau franchi | Stage cleared | 4.82
+air = 0x0E | La fin | Ending | 61.98
+air = 0x09 | Fin de partie | Game over | 5.16
+musique = 0x0B | Continuer | Continue | 0.00 + 2.00
+musique = 0x01 | Records | High scores | 1.75 + 25.95
+bruitage = 0x2E | Bruitage 1 | Sound effect 1
+bruitage = 0x2F | Bruitage 2 | Sound effect 2
+bruitage = 0x31 | Bruitage 3 | Sound effect 3
+bruitage = 0x33 | Bruitage 4 | Sound effect 4
+bruitage = 0x34 | Bruitage 5 | Sound effect 5
+bruitage = 0x35 | Bruitage 6 | Sound effect 6
+bruitage = 0x36 | Bruitage 7 | Sound effect 7
+bruitage = 0x37 | Bruitage 8 | Sound effect 8
+bruitage = 0x3B | Bruitage 9 | Sound effect 9
+bruitage = 0x3D | Bruitage 10 | Sound effect 10
+bruitage = 0x3F | Bruitage 11 | Sound effect 11
+bruitage = 0x41 | Bruitage 12 | Sound effect 12
+bruitage = 0x42 | Bruitage 13 | Sound effect 13
+bruitage = 0x43 | Bruitage 14 | Sound effect 14
+bruitage = 0x44 | Bruitage 15 | Sound effect 15
+bruitage = 0x46 | Bruitage 16 | Sound effect 16
+bruitage = 0x48 | Bruitage 17 | Sound effect 17
+bruitage = 0x49 | Bruitage 18 | Sound effect 18
+bruitage = 0x4A | Bruitage 19 | Sound effect 19
+bruitage = 0x4D | Bruitage 20 | Sound effect 20
+bruitage = 0x4F | Bruitage 21 | Sound effect 21
+bruitage = 0x50 | Bruitage 22 | Sound effect 22
+bruitage = 0x51 | Bruitage 23 | Sound effect 23
+bruitage = 0x52 | Bruitage 24 | Sound effect 24
+bruitage = 0x53 | Bruitage 25 | Sound effect 25
+bruitage = 0x56 | Bruitage 26 | Sound effect 26
+bruitage = 0x58 | Bruitage 27 | Sound effect 27
+bruitage = 0x59 | Bruitage 28 | Sound effect 28
+bruitage = 0x5C | Bruitage 29 | Sound effect 29
+bruitage = 0x5E | Bruitage 30 | Sound effect 30
+bruitage = 0x61 | Bruitage 31 | Sound effect 31
+bruitage = 0x62 | Bruitage 32 | Sound effect 32
+bruitage = 0x63 | Bruitage 33 | Sound effect 33
+bruitage = 0x64 | Bruitage 34 | Sound effect 34
+bruitage = 0x65 | Bruitage 35 | Sound effect 35
+bruitage = 0x66 | Bruitage 36 | Sound effect 36
+bruitage = 0x6D | Bruitage 37 | Sound effect 37
+bruitage = 0x6E | Bruitage 38 | Sound effect 38
+bruitage = 0x73 | Bruitage 39 | Sound effect 39
+bruitage = 0x78 | Bruitage 40 | Sound effect 40
+bruitage = 0x79 | Bruitage 41 | Sound effect 41
+bruitage = 0x7B | Bruitage 42 | Sound effect 42
+bruitage = 0x7D | Bruitage 43 | Sound effect 43
+bruitage = 0x80 | Bruitage 44 | Sound effect 44
+bruitage = 0x81 | Bruitage 45 | Sound effect 45
+bruitage = 0x82 | Bruitage 46 | Sound effect 46
+bruitage = 0x96 | Bruitage 47 | Sound effect 47
+[temps]
+# Les trames ralenties de « partie » (147 013 trames) : 143 à la vitesse d'origine, aucune avec un processeur deux fois plus rapide.
+# De « avance » : 44, puis aucune.
+facteur_sans_ralentissements = 2
+
+[vitrine]
+# Ce que le menu montre du jeu : la couleur de « CHOPPER », et le logo, l'écran titre avant le texte des crédits, à la trame 905
+# (demo).
+accent = 0x4F7BE8
+logo = 905 | 52, 16, 296, 136
+# La scène du carrousel : la troisième démonstration, le château aux colonnes d'or, du VBLANK 6 417 (le niveau s'allume) au
+# 7 852 (le tableau des records arrive au 7 856). Aucun texte de la borne par-dessus.
+demo = 6417, 1436

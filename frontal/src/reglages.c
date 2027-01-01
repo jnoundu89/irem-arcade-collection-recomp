@@ -1,6 +1,6 @@
 /*
  * frontal : les réglages du joueur (voir reglages.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #define _POSIX_C_SOURCE 200809L       /* mkdir() */
 
@@ -410,6 +410,8 @@ void reglages_defaut(frontal_reglages *r)
 	r->succes_annonces = 1;
 	r->sons_menu = 1;
 	r->son_carrousel = 1;
+	r->adresse_en_ligne[0] = 0;
+	r->delai_en_ligne = 2;
 	r->latence_son = 50;
 	r->tir_auto_trames = 4;
 	r->sans_ralentissements = 0;
@@ -859,6 +861,18 @@ static int lire_ligne(frontal_reglages *r, const char *cle, char *v)
 		return oui_non(v, &r->son_carrousel);
 	if (egal(cle, "succes_annonces"))
 		return oui_non(v, &r->succes_annonces);
+	if (egal(cle, "adresse_en_ligne"))
+	{
+		snprintf(r->adresse_en_ligne, sizeof(r->adresse_en_ligne), "%s", v);
+		return 0;
+	}
+	if (egal(cle, "delai_en_ligne"))
+	{
+		if (v[0] < '0' || v[0] > '8' || v[1])
+			return 1;
+		r->delai_en_ligne = v[0] - '0';
+		return 0;
+	}
 	for (int c = 0; c < jeu.machine->n_dips && c < MAX_DIPS; c++)
 		if (egal(cle, jeu.machine->dips[c].cle))
 		{
@@ -1095,6 +1109,11 @@ static int ecrire_dans(const frontal_reglages *r, const char *chemin, int portee
 			fprintf(f, "entrainement.%s = %s\n", fi->entrainement.tenir[i].cle, r->entrainement.tenir[i] ? "oui" : "non");
 		fprintf(f, "\n");
 	}
+	if (communs)
+	if (jeu.machine->version)
+		fprintf(f, "# En ligne : l'adresse de l'autre joueur ; le délai de vos commandes, de 0 à 8 trames (plus il est grand, moins\n"
+			"# l'image se corrige quand la connexion est lente).\n%sadresse_en_ligne = %s\ndelai_en_ligne = %d\n\n",
+			r->adresse_en_ligne[0] ? "" : "# ", r->adresse_en_ligne[0] ? r->adresse_en_ligne : "192.168.1.20", r->delai_en_ligne);
 	if (communs)
 	fprintf(f, "# Bonus : un succès débloqué s'annonce en bas de l'écran (oui ou non).\nsucces_annonces = %s\n\n",
 		r->succes_annonces ? "oui" : "non");

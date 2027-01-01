@@ -1,7 +1,7 @@
 /*
  * frontal : les modes de jeu (bonus), d'après la section [modes] de la fiche : Arcade avec bilan, boss rush, second
  * tour direct.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Rien n'est écrit dans la mémoire du jeu en dehors des recettes d'entraînement (recettes.c, vérifiées contre MAME) :
  * les modes mettent des pièces et appuient sur Départ comme un joueur (les entrées posées après la trame), et lisent

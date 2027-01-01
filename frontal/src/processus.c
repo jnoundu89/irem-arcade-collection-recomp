@@ -1,6 +1,6 @@
 /*
  * frontal : le processus enfant (voir processus.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef _WIN32
 #define _GNU_SOURCE                      /* prctl, posix_spawn */
@@ -14,12 +14,28 @@
 
 #define ARGS_MAX 24
 
+/* (l'API d'avant : la place 0, celle des aperçus et des vitrines calculées en jouant) */
+int processus_lancer(const char *const *args)
+{
+	return processus_lancer_a(0, args);
+}
+
+int processus_en_cours(void)
+{
+	return processus_en_cours_a(0);
+}
+
+void processus_arreter(void)
+{
+	processus_arreter_a(0);
+}
+
 #ifdef _WIN32
 
 #include <windows.h>
 
-static PROCESS_INFORMATION enfant;
-static int lance;
+static PROCESS_INFORMATION enfant[PROCESSUS_PLACES];
+static int lance[PROCESSUS_PLACES];
 static HANDLE parent;
 
 /* Ajoute un argument à la ligne de commande, entre guillemets (les règles de CommandLineToArgvW) */
@@ -61,9 +77,9 @@ static void ajouter(wchar_t *ligne, size_t taille, const char *arg)
 	ligne[n] = 0;
 }
 
-int processus_lancer(const char *const *args)
+int processus_lancer_a(int place, const char *const *args)
 {
-	if (processus_en_cours())
+	if (place < 0 || place >= PROCESSUS_PLACES || processus_en_cours_a(place))
 		return -1;
 	wchar_t exe[MAX_PATH], ligne[8192] = L"";
 	if (!GetModuleFileNameW(NULL, exe, MAX_PATH))
@@ -81,34 +97,34 @@ int processus_lancer(const char *const *args)
 	memset(&si, 0, sizeof(si));
 	si.cb = sizeof(si);
 	if (!CreateProcessW(exe, ligne, NULL, NULL, FALSE, BELOW_NORMAL_PRIORITY_CLASS | CREATE_NO_WINDOW, NULL, NULL, &si,
-		&enfant))
+		&enfant[place]))
 		return -1;
-	lance = 1;
+	lance[place] = 1;
 	return 0;
 }
 
-int processus_en_cours(void)
+int processus_en_cours_a(int place)
 {
-	if (!lance)
+	if (place < 0 || place >= PROCESSUS_PLACES || !lance[place])
 		return 0;
-	if (WaitForSingleObject(enfant.hProcess, 0) == WAIT_OBJECT_0)
+	if (WaitForSingleObject(enfant[place].hProcess, 0) == WAIT_OBJECT_0)
 	{
-		CloseHandle(enfant.hProcess);
-		CloseHandle(enfant.hThread);
-		lance = 0;
+		CloseHandle(enfant[place].hProcess);
+		CloseHandle(enfant[place].hThread);
+		lance[place] = 0;
 	}
-	return lance;
+	return lance[place];
 }
 
-void processus_arreter(void)
+void processus_arreter_a(int place)
 {
-	if (!processus_en_cours())
+	if (!processus_en_cours_a(place))
 		return;
-	TerminateProcess(enfant.hProcess, 0);
-	WaitForSingleObject(enfant.hProcess, 2000);
-	CloseHandle(enfant.hProcess);
-	CloseHandle(enfant.hThread);
-	lance = 0;
+	TerminateProcess(enfant[place].hProcess, 0);
+	WaitForSingleObject(enfant[place].hProcess, 2000);
+	CloseHandle(enfant[place].hProcess);
+	CloseHandle(enfant[place].hThread);
+	lance[place] = 0;
 }
 
 void processus_enfant(unsigned long pid)
@@ -133,12 +149,12 @@ int processus_parent_vivant(void)
 
 extern char **environ;
 
-static pid_t enfant;
+static pid_t enfant[PROCESSUS_PLACES];
 static unsigned long parent;
 
-int processus_lancer(const char *const *args)
+int processus_lancer_a(int place, const char *const *args)
 {
-	if (processus_en_cours())
+	if (place < 0 || place >= PROCESSUS_PLACES || processus_en_cours_a(place))
 		return -1;
 	char *argv[ARGS_MAX + 3];
 	char pid[32];
@@ -153,28 +169,28 @@ int processus_lancer(const char *const *args)
 	pid_t p;
 	if (posix_spawn(&p, "/proc/self/exe", NULL, NULL, argv, environ) != 0)
 		return -1;
-	enfant = p;
+	enfant[place] = p;
 	return 0;
 }
 
-int processus_en_cours(void)
+int processus_en_cours_a(int place)
 {
-	if (enfant <= 0)
+	if (place < 0 || place >= PROCESSUS_PLACES || enfant[place] <= 0)
 		return 0;
 	int statut;
-	if (waitpid(enfant, &statut, WNOHANG) == enfant)
-		enfant = 0;
-	return enfant > 0;
+	if (waitpid(enfant[place], &statut, WNOHANG) == enfant[place])
+		enfant[place] = 0;
+	return enfant[place] > 0;
 }
 
-void processus_arreter(void)
+void processus_arreter_a(int place)
 {
-	if (!processus_en_cours())
+	if (!processus_en_cours_a(place))
 		return;
-	kill(enfant, SIGTERM);
+	kill(enfant[place], SIGTERM);
 	int statut;
-	waitpid(enfant, &statut, 0);
-	enfant = 0;
+	waitpid(enfant[place], &statut, 0);
+	enfant[place] = 0;
 }
 
 void processus_enfant(unsigned long pid)

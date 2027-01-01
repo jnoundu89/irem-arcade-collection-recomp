@@ -1,5 +1,5 @@
-# license:BSD-3-Clause
-# copyright-holders:ArcRecomp
+# license:GPL-3.0
+# copyright-holders:Mudora
 """
 Nom :         chaines_c.py
 Description : ce que le traducteur (v30/translate.py) et l'interpréteur de secours (v30/interprete.py) écrivent de la
@@ -7,7 +7,7 @@ Description : ce que le traducteur (v30/translate.py) et l'interpréteur de seco
 Version :     0.1.0
 Créé :        10-12-2026
 Modifié :     10-12-2026
-Auteur :      ArcRecomp (tiré de v30/translate.py, P5)
+Auteur :      Mudora (tiré de v30/translate.py, P5)
 """
 from v60 import ir
 

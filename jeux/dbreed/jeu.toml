@@ -1,0 +1,440 @@
+# Dragon Breed (monde, carte M81) : le jeu décrit en données. Lu par arcrecomp/jeux.py (l'ensemble de MAME) et
+# arcrecomp/irem/jeu_m72.py (le profil du noyau, le C du frontal, les scénarios). Aucun octet de ROM : des noms, des tailles, des
+# empreintes, des places et des faits mesurés.
+
+[jeu]
+nom = "dbreed"
+titre = "Dragon Breed (World, M81 hardware)"
+nom_court = "Dragon Breed"
+annee = 1989
+carte = "m81"
+pilote = "irem/m72.cpp"
+archives = ["~/Downloads/arcade/dbreed.zip"]
+cpu = "V30"
+
+[regions]
+maincpu = 0x100000
+soundcpu = 0x10000
+sprites = 0x80000
+tiles0 = 0x80000
+samples = 0x20000
+proms = 0x200
+plds = 0x800
+
+# ROM_START( dbreed ) de MAME 0.289. Le programme : h0/l0, la première moitié de chacune en 0x00000, la seconde en 0x60000 ; rien entre
+# 0x20000 et 0x5FFFF. Rechargées en 0xC0000 : 0xFFFF0 lit donc 0x7FFF0. Pas de tuiles du plan B (cavalier J3 sur « S » : le plan B
+# prend celles du plan A).
+
+[[roms]]
+nom = "db_a-h0-.ic59"
+region = "maincpu"
+decalage = 0x00001
+taille = 0x20000
+crc = 0xE1177267
+sha1 = "f226f34ce85305870e659dd4f519bee30936af9a"
+charge = "entrelace"
+morceaux = [[0x00001, 0x10000], [0x60001, 0x10000]]   # ROM_CONTINUE
+recharges = [0xC0001]
+
+[[roms]]
+nom = "db_a-l0-.ic68"
+region = "maincpu"
+decalage = 0x00000
+taille = 0x20000
+crc = 0xD82B167E
+sha1 = "f9ccb152feb31971230f61371a906bd900ef34e8"
+charge = "entrelace"
+morceaux = [[0x00000, 0x10000], [0x60000, 0x10000]]   # ROM_CONTINUE
+recharges = [0xC0000]
+
+[[roms]]
+nom = "db_a-sp-.ic14"
+region = "soundcpu"
+decalage = 0x00000
+taille = 0x10000
+crc = 0x54A61560
+sha1 = "e5fccfcedcadbab1667900f98370043c1907dd89"
+
+[[roms]]
+nom = "db_k800m.00.ic2"
+region = "sprites"
+decalage = 0x00000
+taille = 0x20000
+crc = 0xC027A8CF
+sha1 = "534dc416b8f5587168c7f644d3f9438c8a190491"
+
+[[roms]]
+nom = "db_k801m.10.ic5"
+region = "sprites"
+decalage = 0x20000
+taille = 0x20000
+crc = 0x093FAF33
+sha1 = "2704f644cdce87daf975984f143b1d55ba731c3f"
+
+[[roms]]
+nom = "db_k802m.20.ic12"
+region = "sprites"
+decalage = 0x40000
+taille = 0x20000
+crc = 0x055B4C59
+sha1 = "71315dd7476612f138cb64b905648791d44eb7da"
+
+[[roms]]
+nom = "db_k803m.30.ic14"
+region = "sprites"
+decalage = 0x60000
+taille = 0x20000
+crc = 0x8ED63922
+sha1 = "51daa8a23e637f6b4394598ff4a1d26f65b59c8b"
+
+[[roms]]
+nom = "db_k804m.a0.ic50"
+region = "tiles0"
+decalage = 0x00000
+taille = 0x20000
+crc = 0x4C83E92E
+sha1 = "6dade027435c48ab48bd4516d16a9961d4dd6fad"
+
+[[roms]]
+nom = "db_k805m.a1.ic49"
+region = "tiles0"
+decalage = 0x20000
+taille = 0x20000
+crc = 0x835EF268
+sha1 = "89d0bb15201440dffad3ef745970f95505d7ab03"
+
+[[roms]]
+nom = "db_k806m.a2.ic51"
+region = "tiles0"
+decalage = 0x40000
+taille = 0x20000
+crc = 0x5117F114
+sha1 = "a401a3e638209b32d4101a5c2e2a8b4612eaa21b"
+
+[[roms]]
+nom = "db_k807m.a3.ic52"
+region = "tiles0"
+decalage = 0x60000
+taille = 0x20000
+crc = 0x8EB0C978
+sha1 = "7fc55bbe4d0923db88492bb7160a89de34e11cd6"
+
+[[roms]]
+nom = "db_a-v0-.ic11"
+region = "samples"
+decalage = 0x00000
+taille = 0x20000
+crc = 0x312F7282
+sha1 = "742d56980b4618180e9a0e02051c5aec4d5cdae4"
+
+[[roms]]
+nom = "m81_a-9l-.ic72"
+region = "proms"
+decalage = 0x00000
+taille = 0x100
+crc = 0xB460C438
+sha1 = "00e20cf754b6fd5138ee4d2f6ec28dff9e292fe6"
+
+[[roms]]
+nom = "m81_a-9p-.ic74"
+region = "proms"
+decalage = 0x00100
+taille = 0x100
+crc = 0xA4F2C4BC
+sha1 = "f13b0a4b52dcc6704063b676f09d83dcba170133"
+
+[[roms]]
+nom = "m81_b-9h-.ic94"
+region = "plds"
+decalage = 0x00000
+taille = 0x117
+crc = 0x4BC1D393
+sha1 = "d9358a409b4568839ee6cea7241e37f557c3d3a9"
+
+[[roms]]
+nom = "m81_a-5l-.ic28"
+region = "plds"
+decalage = 0x00200
+taille = 0x117
+crc = 0x56C29834
+sha1 = "a66c589845f9995c673325f1161c687eb90d68c1"
+
+[[roms]]
+nom = "m81_a-2h-.ic2"
+region = "plds"
+decalage = 0x00400
+taille = 0x117
+crc = 0x21EDE612
+sha1 = "5d05d3088f3d248db8948da175551ea29d7478b5"
+
+[[roms]]
+nom = "db_a-7d-.ic48"
+region = "plds"
+decalage = 0x00600
+taille = 0x117
+crc = 0x421CECD6
+sha1 = "621304f8161ec22457b6a2cb83c69ca663dd703e"
+
+[ensemble]
+programme = "maincpu"
+visibles = [[0x00000, 0x80000], [0xFFFF0, 0x100000]]
+son = "soundcpu"
+voix = "samples"
+image = ["sprites", "tiles0"]                 # une seule région de tuiles pour les deux plans
+regions_du_programme = ["maincpu", "soundcpu", "samples"]
+taille_programme = 0x80000
+taille_espace = 0x100000
+miroir_reset = [0xFFFF0, 0x7FFF0, 16]         # (adresse du V30, adresse dans la ROM, longueur)
+
+# La carte M81 (irem-m72, M72_MODELE_M81). DSW au repos 0xF5FF (3 vies, normal, 1C_1C, mode 1, meuble debout, sons de démo, continuer
+# permis). RAM de travail en 0x88000.
+[carte]
+modele = "m81"
+dsw_repos = 0xF5FF
+
+# L'analyse statique et la traduction du V30. Faits relevés dans la ROM de l'utilisateur :
+# - RESET : FFFF:0000 lit 0x7FFF0 : DI, puis BR 0000:0040.
+# - Le uPD71059 est à la base 08h (00045) : INT 08h (trame) en 0300:0028, INT 0Ah (ligne raster) en 0300:0000, INT 0Bh en 0000:068C,
+#   les autres en 0000:0698 (RETI). La table a seize vecteurs, le code suit en 0x00040.
+# - SS = DS0 = 0x8800 (la RAM de travail).
+[v30]
+traducteur = "v30.translate"
+garde = "DBREED"
+zones_code = [[0x0000, 0x00040, 0x03000], [0x0300, 0x03000, 0x20000], [0x6000, 0x60000, 0x7FFF0], [0x7FFF, 0x7FFF0, 0x80000],
+              [0xFFFF, 0xFFFF0, 0x100000]]    # (CS indicatif, début, fin)
+reset = [0xFFFF, 0x0000]
+vecteurs = 16
+vecteurs_ignores = [0x02, 0x03]              # 0000:0000 dans la table : ni NMI ni point d'arrêt sur cette carte
+cs_pointeurs = 0x0300
+temoin_trame = 0x880B6                        # testé en 0x03038 par le gestionnaire de trame : la trame d'avant n'est pas finie
+noms_racines = [[0x03028, "irq_trame"], [0x03000, "irq_raster"], [0x0068C, "irq_0b"], [0x00698, "int_par_defaut"], [0xFFFF0, "reset"]]
+# Les points d'attente (la sauvegarde sur disque du frontal) : le retour en tête de chaque boucle de fond, qui tourne sans rien
+# attendre d'autre que l'interruption de trame : en jeu, puis la démonstration
+attentes = [[0x00487, 0x00461], [0x002BA, 0x002AC]]
+
+# L'oracle MAME (arcrecomp/irem/reference/mame/oracle.py). Adresses linéaires du V30. Empreinte prise à l'entrée de INT 08h
+# (lecture du vecteur en 0x20, base du uPD71059 = 0x08).
+[oracle]
+set = "dbreed"
+rompath = "~/Downloads/arcade"
+vecteur = 0x20
+zones = [
+    ["ram", 0x88000, 0x8BFFF],                # RAM de travail, pile comprise
+    ["sprites", 0xC0000, 0xC03FF],
+    ["palette1", 0xC8000, 0xC8BFF],           # sprites
+    ["palette2", 0xCC000, 0xCCBFF],           # tuiles
+    ["plan_a", 0xD0000, 0xD3FFF],
+    ["plan_b", 0xD8000, 0xDBFFF],
+    ["z80", 0xF000, 0xFFFF, "son"],           # la RAM du Z80, que le V30 ne voit pas
+]
+registres = ["AW", "BW", "CW", "DW", "SP", "BP", "IX", "IY", "PS", "SS", "DS0", "DS1", "PC", "PSW"]
+port_son = 0x00                               # OUT 0x00 : commande au Z80
+port_dma = 0x04                               # OUT 0x04 : copie DMA de la liste de sprites
+port_dip = ":DSW"
+ym = [0x00, 0x01]                             # ports du YM2151 côté Z80
+dac = [0x80, 0x82]                            # le Z80 : adresse de la voix (0x80, 0x81) et DAC (0x82)
+temoins = [["reentree", 0x880B6]]             # relevé à chaque empreinte (hors hachage) : la réentrée de INT 08h
+
+[oracle.entrees]
+coin1 = [":IN1", "Coin 1"]
+coin2 = [":IN1", "Coin 2"]
+start1 = [":IN1", "1 Player Start"]
+start2 = [":IN1", "2 Players Start"]
+service = [":IN1", "Service"]
+service1 = [":IN1", "Service 1"]
+up1 = [":IN0", "P1 Up"]
+down1 = [":IN0", "P1 Down"]
+left1 = [":IN0", "P1 Left"]
+right1 = [":IN0", "P1 Right"]
+fire1 = [":IN0", "P1 Button 1"]
+force1 = [":IN0", "P1 Button 2"]
+up2 = [":IN0", "P2 Up"]
+down2 = [":IN0", "P2 Down"]
+left2 = [":IN0", "P2 Left"]
+right2 = [":IN0", "P2 Right"]
+fire2 = [":IN0", "P2 Button 1"]
+force2 = [":IN0", "P2 Button 2"]
+jump1 = [":IN0", "P1 Button 3"]
+extra1 = [":IN0", "P1 Button 4"]
+jump2 = [":IN0", "P2 Button 3"]
+extra2 = [":IN0", "P2 Button 4"]
+
+# Le jeu seul, hors collection (arc installer) : son dossier sous ~/Games
+[installation]
+dossier = "Dragon-Breed-ArcRecomp"
+
+# Le frontal (irem-m72/port/jeu_m72.h) : son C est écrit à la construction. La police de la borne : les tuiles 0x2000 + code ASCII,
+# relevées le 2026-12-31. Stylos : 0 le fond, 5 à 8 le trait (un dégradé), 10 l'ombre.
+[frontal]
+zip = "dbreed.zip"
+haut_parleur = 1                              # la musique (YM2151) et les voix (DAC du Z80)
+police = { signes = " !,-./0123456789:?ABCDEFGHIJKLMNOPQRSTUVWXYZ", fond = 0, trait = 6, ombre = 10, deux_points = -1, base = 0x2000 }
+lecture_fin = 0x21                            # l'écoute en lecture : le seul vecteur de l'interruption de trame
+version_disque = 1
+boucle = [0x0000, 0x0461, 0x0488]             # la boucle de fond en jeu
+rotation = 0                                  # l'écran horizontal
+police_couchee = 0
+vblank_acceleration = 0
+puces_son = [["musique", "Musique", "Music", 0], ["voix", "Voix", "Voices", 0]]
+
+# Les interrupteurs DIP de MAME 0.289 (INPUT_PORTS dbreed). Chaque liste de choix : [nom, texte français, texte anglais, valeur] ; le
+# premier choix est la valeur par défaut. Les listes, dans l'ordre du C.
+[choix]
+VIES = [["3", "3", "3", 0x0003], ["2", "2", "2", 0x0002], ["4", "4", "4", 0x0001], ["5", "5", "5", 0x0000]]
+DIFFICULTE = [["normal", "normale", "normal", 0x000C], ["tres_facile", "très facile", "very easy", 0x0000],
+              ["facile", "facile", "easy", 0x0008], ["difficile", "difficile", "hard", 0x0004]]
+NON_BAS = [["non", "non", "off", 0xFFFF], ["oui", "oui", "on", 0x0000]]
+OUI_HAUT = [["oui", "oui", "on", 0xFFFF], ["non", "non", "off", 0x0000]]
+OUI_BAS = [["oui", "oui", "on", 0x0000], ["non", "non", "off", 0xFFFF]]
+MODE_PIECES = [["1", "1 (un réglage)", "1 (one setting)", 0x0400], ["2", "2 (pièces A et B)", "2 (coins A and B)", 0x0000]]
+PIECES = [
+    ["1C_1C", "1 pièce, 1 crédit", "1 coin 1 credit", 0x00F0],
+    ["2C_1C", "2 pièces, 1 crédit", "2 coins 1 credit", 0x00E0],
+    ["3C_1C", "3 pièces, 1 crédit", "3 coins 1 credit", 0x00D0],
+    ["4C_1C", "4 pièces, 1 crédit", "4 coins 1 credit", 0x00C0],
+    ["5C_1C", "5 pièces, 1 crédit", "5 coins 1 credit", 0x00B0],
+    ["6C_1C", "6 pièces, 1 crédit", "6 coins 1 credit", 0x00A0],
+    ["8C_3C", "8 pièces, 3 crédits", "8 coins 3 credits", 0x0010],
+    ["5C_3C", "5 pièces, 3 crédits", "5 coins 3 credits", 0x0020],
+    ["3C_2C", "3 pièces, 2 crédits", "3 coins 2 credits", 0x0030],
+    ["2C_3C", "2 pièces, 3 crédits", "2 coins 3 credits", 0x0040],
+    ["1C_2C", "1 pièce, 2 crédits", "1 coin 2 credits", 0x0090],
+    ["1C_3C", "1 pièce, 3 crédits", "1 coin 3 credits", 0x0080],
+    ["1C_4C", "1 pièce, 4 crédits", "1 coin 4 credits", 0x0070],
+    ["1C_5C", "1 pièce, 5 crédits", "1 coin 5 credits", 0x0060],
+    ["1C_6C", "1 pièce, 6 crédits", "1 coin 6 credits", 0x0050],
+    ["gratuit", "jeu gratuit", "free play", 0x0000],
+]
+PIECE_A = [["1C_1C", "1 pièce, 1 crédit", "1 coin 1 credit", 0x0030], ["2C_1C", "2 pièces, 1 crédit", "2 coins 1 credit", 0x0020],
+           ["3C_1C", "3 pièces, 1 crédit", "3 coins 1 credit", 0x0010], ["5C_1C", "5 pièces, 1 crédit", "5 coins 1 credit", 0x0000]]
+PIECE_B = [["1C_2C", "1 pièce, 2 crédits", "1 coin 2 credits", 0x00C0], ["1C_3C", "1 pièce, 3 crédits", "1 coin 3 credits", 0x0080],
+           ["1C_5C", "1 pièce, 5 crédits", "1 coin 5 credits", 0x0040], ["1C_6C", "1 pièce, 6 crédits", "1 coin 6 credits", 0x0000]]
+MEUBLE = [["debout", "debout", "upright", 0x0000], ["cocktail", "cocktail", "cocktail", 0x0200]]
+
+# [clé, texte français, texte anglais, emplacement, masque, condition (masque, valeur), choix, change le jeu, lu au démarrage]
+[frontal.dips]
+liste = [
+    ["vies", "Vies", "Lives", "SW1:1,2", 0x0003, 0, 0, "VIES", 0, 0],
+    ["difficulte", "Difficulté", "Difficulty", "SW1:3,4", 0x000C, 0, 0, "DIFFICULTE", 0, 0],
+    ["mode_pieces", "Mode du monnayeur", "Coin mode", "SW2:3", 0x0400, 0, 0, "MODE_PIECES", 0, 0],
+    ["pieces", "Monnayeur", "Coinage", "SW1:5-8", 0x00F0, 0x0400, 0x0400, "PIECES", 0, 0],
+    ["piece_a", "Pièce A", "Coin A", "SW1:5,6", 0x0030, 0x0400, 0x0000, "PIECE_A", 0, 0],
+    ["piece_b", "Pièce B", "Coin B", "SW1:7,8", 0x00C0, 0x0400, 0x0000, "PIECE_B", 0, 0],
+    ["ecran_retourne", "Écran retourné", "Flip screen", "SW2:1", 0x0100, 0, 0, "NON_BAS", 0, 0],
+    ["meuble", "Meuble", "Cabinet", "SW2:2", 0x0200, 0, 0, "MEUBLE", 0, 0],
+    ["sons_demo", "Son de la démonstration", "Demo sounds", "SW2:4", 0x0800, 0, 0, "OUI_BAS", 0, 0],
+    ["continuer", "Continuer permis", "Allow continue", "SW2:5", 0x1000, 0, 0, "OUI_HAUT", 0, 0],
+    ["mode_test", "Mode de test de la carte", "Service mode", "SW2:8", 0x8000, 0, 0, "NON_BAS", 0, 1],
+]
+
+# Les portes communes (arcrecomp/irem/portes/)
+[portes]
+traduit = ["demo", "retourne", "aleatoire", "sensibilite", "deux_joueurs", "mode_test", "niveaux", "partie"]
+reprise = ["demo:3000", "aleatoire:5000", "niveaux:20000"]
+sauvegarde = ["demo:1500,2500", "aleatoire:1500", "niveaux:20000"]
+
+[portes.image_son]
+carte = "m81"
+defauts_scenarios = ["demo", "retourne"]
+son_mame = "build/scenarios/demo/mame_image"
+
+# Les recettes de l'entraînement (porte f2) : chaque scénario f2_* posé dans MAME, refait par la fiche
+[f2]
+f2_niveau2 = "niveau=2"
+f2_niveau3 = "niveau=3"
+f2_niveau4 = "niveau=4"
+f2_niveau5 = "niveau=5"
+f2_niveau6 = "niveau=6"
+f2_vies = "vies_infinies=oui"
+f2_invulnerable = "invulnerable=oui"
+
+# Les scénarios (tests/controls/), toujours les mêmes : les graines sont fixes.
+[scenarios]
+depart = ["1000 press coin1 5", "1040 press coin1 5", "1080 press coin1 5", "1160 press start1 5"]
+
+[scenarios.demo]
+genre = "fixe"
+entete = ["Écran d'attente seul, aucune entrée : démarrage, tests de la carte, titre et démo jouée par le jeu."]
+lignes = ["12000 end"]
+
+# L'écran retourné (SW2:1), mis avant l'allumage : les décalages des plans de la M81 n'y sont pas les mêmes
+[scenarios.retourne]
+genre = "fixe"
+entete = ["« demo » avec l'écran retourné (SW2:1, mis avant l'allumage)."]
+lignes = ["0 dip 2 1 on", "6000 end"]
+
+[scenarios.aleatoire]
+genre = "hasard"
+graine = 20270123
+debut = 1400
+fin = 16000
+depart = true
+# [entrée, poids, durée la plus courte, la plus longue]
+poids = [["fire1", 6, 1, 8], ["force1", 34, 1, 10], ["jump1", 15, 2, 30], ["right1", 20, 10, 70], ["left1", 8, 5, 40],
+         ["up1", 7, 4, 30], ["down1", 7, 4, 30], ["start1", 2, 3, 8], ["coin1", 1, 4, 8]]
+entete = ["Entrées au hasard (graine {graine}), sans aide : trois crédits, départ, puis directions, boutons,",
+          "pièces et « start » (donc morts et parties continuées)."]
+
+[scenarios.sensibilite]
+genre = "sensibilite"
+source = "aleatoire"
+apres = 6000                                  # retire le premier « right1 » après cette trame
+entree = "right1"
+coupe = 10000
+entete = ["Contrôle de sensibilité : « aleatoire » jusqu'à la trame 10 000, moins une ligne :",
+          "« {retire} ». Le premier écart avec « aleatoire » doit tomber juste après."]
+
+[scenarios.deux_joueurs]
+genre = "hasard"
+graine = 20270124
+debut = 1400
+fin = 20000
+avant = ["1000 press coin1 5", "1040 press coin1 5", "1160 press start2 5"]
+# les deux manettes : chaque [entrée sans numéro, poids, court, long] pour le joueur 1 puis le joueur 2
+deux_manettes = true
+poids = [["fire", 4, 1, 6], ["force", 24, 1, 8], ["jump", 10, 4, 30], ["right", 24, 10, 70], ["left", 6, 5, 40],
+         ["up", 3, 4, 30], ["down", 3, 4, 30]]
+entete = ["Deux crédits, départ à deux, les deux manettes au hasard (graine {graine}), sans aide."]
+
+# Le mode test (SW2:8), mis avant l'allumage
+[scenarios.mode_test]
+genre = "hasard"
+graine = 20270125
+debut = 400
+fin = 9000
+avant = ["0 dip 2 8 on"]
+poids = [["up1", 10, 3, 12], ["down1", 14, 3, 12], ["left1", 5, 3, 12], ["right1", 8, 3, 12], ["fire1", 12, 3, 12],
+         ["force1", 12, 3, 12], ["jump1", 6, 3, 12], ["start1", 10, 3, 12], ["start2", 5, 3, 12], ["coin1", 2, 3, 12],
+         ["service1", 2, 3, 12]]
+entete = ["Mode test de la carte (SW2:8, mis avant l'allumage), boutons au hasard (graine {graine})."]
+
+# Les douze niveaux et la fin, par le chemin du jeu lui-même : le bit 6 de 0x88956 (« niveau franchi », lu par la boucle de fond en
+# 00482) est posé toutes les 2 300 trames ; l'invulnérabilité de la borne comme dans « partie », sinon une mort avale la pose.
+[scenarios.niveaux]
+genre = "hasard"
+graine = 20270126
+debut = 1400
+fin = 37000
+depart = true
+avant = ["1290 dip 2 7 on", "1300 poke 88017 FF", "3700 poke 88956 40", "6000 poke 88956 40", "8300 poke 88956 40", "10600 poke 88956 40", "12900 poke 88956 40", "15200 poke 88956 40", "17500 poke 88956 40", "19800 poke 88956 40", "22100 poke 88956 40", "24400 poke 88956 40", "26700 poke 88956 40", "29000 poke 88956 40"]
+poids = [["fire1", 6, 1, 8], ["force1", 40, 1, 10], ["right1", 20, 10, 70], ["left1", 8, 5, 40], ["up1", 7, 4, 30], ["down1", 7, 4, 30]]
+entete = ["Les douze niveaux et la fin : « niveau franchi » posé toutes les 2 300 trames, invulnérabilité de la borne, entrées au hasard",
+          "(graine {graine})."]
+
+# Une partie complète (les douze niveaux, la fin, la saisie du nom), trouvée le 2026-12-31 : l'invulnérabilité d'origine de la borne, SW2:7 (« inutilisé » dans MAME), permise par le bit 6 de 0x88017 que le
+# programme pose si un bouton est tenu à l'allumage (0170D). Quatre niveaux où le hasard piétine (4, 5, 6 et 10) sont finis par
+# « niveau franchi » (le bit 6 de 0x88956, comme dans « niveaux ») ; les huit autres sont joués jusqu'au bout.
+[scenarios.partie]
+genre = "partie_aidee"
+graine = 5
+fin = 162000
+avant = ["1000 press coin1 5", "1040 press coin1 5", "1080 press coin1 5", "1160 press start1 5", "1290 dip 2 7 on",
+         "1300 poke 88017 FF    # le bouton tenu à l'allumage (0171C)",
+         "47403 poke 88956 40", "60404 poke 88956 40", "73405 poke 88956 40", "113405 poke 88956 40"]
+periodiques = [[1400, 8, 4, "fire1"]]         # [début, période, durée, entrée]
+directions_debut = 1400
+durees = [4, 40]
+pauses = [0, 20]
+sens = ["up1", "down1", "left1", "right1"]
+entete = ["Partie complète avec l'invulnérabilité de la borne (SW2:7) : tir de 4 trames toutes les 8, directions au hasard (graine",
+          "{graine}) ; quatre niveaux finis par « niveau franchi ». Fin à la trame {fin}."]

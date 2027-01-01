@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+# Copyright (c) 2026, Mudora. GPL-3.0.
 """
 Rend la police du style « moderne » du menu (Atkinson Hyperlegible, SIL OFL 1.1, tiers/atkinson-hyperlegible/) en
 images, pendant la construction : pour chaque graisse et chaque taille, une planche de niveaux d'alpha (8 bits) et la

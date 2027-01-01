@@ -1,7 +1,7 @@
 /*
  * frontal : le dessin du menu : une colonne sur le côté gauche, le jeu en pause derrière, dans la police de la borne et la
  * couleur du jeu. Le dessin ne change aucun réglage ; il dit où tombe chaque chose, pour la souris.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Deux règles : une valeur se voit toujours (trop longue, elle passe sous son libellé), et une flèche dit qu'une page
  * continue plus haut ou plus bas.

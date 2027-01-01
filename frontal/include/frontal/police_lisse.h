@@ -2,7 +2,7 @@
  * frontal : la police lisse du style « moderne » du menu, Atkinson Hyperlegible (Copyright 2020 Braille Institute of
  * America, Inc., SIL Open Font License 1.1), rendue en images pendant la construction par outils/police_atlas.py
  * (décision de l'utilisateur du 2026-12-09). Le jeu n'en contient que les images ; sa licence est jointe au jeu.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef FRONTAL_POLICE_LISSE_H
 #define FRONTAL_POLICE_LISSE_H

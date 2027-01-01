@@ -1,0 +1,517 @@
+# Image Fight : le jeu décrit en données (refonte, R3, 2026-12-22). Lu par arcrecomp/jeux.py (l'ensemble de MAME) et
+# arcrecomp/irem/jeu_m72.py (le profil du noyau, le C du frontal, les scénarios). Aucun octet de ROM : des noms, des tailles,
+# des empreintes, des places et des faits mesurés. Repris tel quel de tools/imgfight_rom.py, game_profile.py, profil_v30.py,
+# scenarios.py et ports/sdl/ (leurs commentaires ici, en tête de chaque section).
+
+[jeu]
+nom = "imgfight"
+titre = "Image Fight (World)"
+nom_court = "Image Fight"
+annee = 1988
+carte = "m72_8751"
+pilote = "irem/m72.cpp"
+archives = ["~/Downloads/arcade/imgfight.zip"]
+cpu = "V30"
+
+[regions]
+maincpu = 0x100000
+mcu = 0x1000
+sprites = 0x80000
+tiles0 = 0x40000
+tiles1 = 0x40000
+samples = 0x20000
+proms = 0x200
+pals = 0x600
+
+# Image Fight (Irem, 1988, carte M72 avec i8751) : les ROM de l'ensemble MAME « imgfight », telles que l'utilisateur
+# les apporte.
+[[roms]]
+nom = "if_c-h0-a.ic40"
+region = "maincpu"
+decalage = 0x00001
+taille = 0x10000
+crc = 0xF5C94464
+sha1 = "5964a00d21ebb358eecc0f10f6221fb684f284df"
+charge = "entrelace"
+
+[[roms]]
+nom = "if_c-l0-a.ic37"
+region = "maincpu"
+decalage = 0x00000
+taille = 0x10000
+crc = 0x87C534FE
+sha1 = "10c231a2b3046a711a1fdcc6c1631a7378295f2f"
+charge = "entrelace"
+
+[[roms]]
+nom = "if_c-h3-.ic43"
+region = "maincpu"
+decalage = 0x40001
+taille = 0x20000
+crc = 0xEA030541
+sha1 = "ee4c12773ecced2d755443ce0ca78fb2b2c04805"
+charge = "entrelace"
+recharges = [0xC0001]
+
+[[roms]]
+nom = "if_c-l3-.ic34"
+region = "maincpu"
+decalage = 0x40000
+taille = 0x20000
+crc = 0xC66AE348
+sha1 = "eca5096ebd5bffc6e68f3fc9969cda9679bd921f"
+charge = "entrelace"
+recharges = [0xC0000]
+
+[[roms]]
+nom = "if_c-pr-a.ic1"
+region = "mcu"
+decalage = 0x00000
+taille = 0x1000
+crc = 0x55F10458
+sha1 = "d520ec2b075c94d76d97e0105644ff96384b378c"
+
+[[roms]]
+nom = "if-c-00.ic53"
+region = "sprites"
+decalage = 0x00000
+taille = 0x20000
+crc = 0x745E6638
+sha1 = "43fb1f9da4190fea67eee3aee8caf4219becc21b"
+
+[[roms]]
+nom = "if-c-10.ic51"
+region = "sprites"
+decalage = 0x20000
+taille = 0x20000
+crc = 0xB7108449
+sha1 = "1f41ebe7164fab86958caaf6749b99425e682657"
+
+[[roms]]
+nom = "if-c-20.ic49"
+region = "sprites"
+decalage = 0x40000
+taille = 0x20000
+crc = 0xAEF33CBA
+sha1 = "2d8a8458207d0c790c81b1285366463c8540d190"
+
+[[roms]]
+nom = "if-c-30.ic47"
+region = "sprites"
+decalage = 0x60000
+taille = 0x20000
+crc = 0x1F98E695
+sha1 = "5fddcfb17523f8e96f4b85f0cb15d837b81f2bd4"
+
+[[roms]]
+nom = "if_b-a0.ic21"
+region = "tiles0"
+decalage = 0x00000
+taille = 0x10000
+crc = 0x34EE2D77
+sha1 = "38826e0318aa8da893fa4c93f217288c015df606"
+
+[[roms]]
+nom = "if_b-a1.ic22"
+region = "tiles0"
+decalage = 0x10000
+taille = 0x10000
+crc = 0x6BD2845B
+sha1 = "149cf14f919590da88b9a8e254690da010709862"
+
+[[roms]]
+nom = "if_b-a2.ic20"
+region = "tiles0"
+decalage = 0x20000
+taille = 0x10000
+crc = 0x090D50E5
+sha1 = "4f2a7c76320b3f8dafae90a246187e034fe7562b"
+
+[[roms]]
+nom = "if_b-a3.ic23"
+region = "tiles0"
+decalage = 0x30000
+taille = 0x10000
+crc = 0x3A8E3083
+sha1 = "8a75d556790b6bea41ead1a5f95589dd293bdf4e"
+
+[[roms]]
+nom = "if_b-b0.ic26"
+region = "tiles1"
+decalage = 0x00000
+taille = 0x10000
+crc = 0xB425C829
+sha1 = "0ccd487dba00bb7cb0ff5d1c67f8fee3e68df5d8"
+
+[[roms]]
+nom = "if_b-b1.ic27"
+region = "tiles1"
+decalage = 0x10000
+taille = 0x10000
+crc = 0xE9BFE23E
+sha1 = "f97a68dbdce7e06d07faab19acf7625cdc8eeaa8"
+
+[[roms]]
+nom = "if_b-b2.ic25"
+region = "tiles1"
+decalage = 0x20000
+taille = 0x10000
+crc = 0x256E50F2
+sha1 = "9e9fda4f1f1449548942c0da4478f61fe0d263d1"
+
+[[roms]]
+nom = "if_b-b3.ic24"
+region = "tiles1"
+decalage = 0x30000
+taille = 0x10000
+crc = 0x4C682785
+sha1 = "f61f1227e0ad629fdfca106306b17a9f6a9959e3"
+
+[[roms]]
+nom = "if_c-v0.ic44"
+region = "samples"
+decalage = 0x00000
+taille = 0x10000
+crc = 0xCB64A194
+sha1 = "940fad6b9147bccc8290e112f5973f8ea062b52f"
+
+[[roms]]
+nom = "if_c-v1.ic45"
+region = "samples"
+decalage = 0x10000
+taille = 0x10000
+crc = 0x45B68BF5
+sha1 = "2fb28793019ca85b3b6d7c4c31eedff1d71f2d83"
+
+[[roms]]
+nom = "m72_a-8l-.ic66"
+region = "proms"
+decalage = 0x00000
+taille = 0x100
+crc = 0xB460C438
+sha1 = "00e20cf754b6fd5138ee4d2f6ec28dff9e292fe6"
+
+[[roms]]
+nom = "m72_a-9l-.ic75"
+region = "proms"
+decalage = 0x00100
+taille = 0x100
+crc = 0xA4F2C4BC
+sha1 = "f13b0a4b52dcc6704063b676f09d83dcba170133"
+
+[[roms]]
+nom = "m72_a-3d-.ic11"
+region = "pals"
+decalage = 0x00000
+taille = 0x117
+crc = 0x8A3732FF
+sha1 = "6e3039e7dc424cbef7156312fa1ce67d7b082d30"
+
+[[roms]]
+nom = "m72_a-4d-.ic19"
+region = "pals"
+decalage = 0x00200
+taille = 0x117
+crc = 0x56C29834
+sha1 = "a66c589845f9995c673325f1161c687eb90d68c1"
+
+[[roms]]
+nom = "if-c-3f-.ic13"
+region = "pals"
+decalage = 0x00400
+taille = 0x117
+crc = 0x2D774E1E
+sha1 = "373c3cbfaf983961c17ebe96b5aff850f36cb30c"
+
+[ensemble]
+programme = "maincpu"
+visibles = [[0x00000, 0x80000], [0xFFFF0, 0x100000]]
+voix = "samples"
+image = ["sprites", "tiles0", "tiles1"]
+regions_du_programme = ["maincpu", "mcu", "samples"]
+taille_programme = 0x80000
+taille_espace = 0x100000
+miroir_reset = [0xFFFF0, 0x7FFF0, 16]
+
+# ---- La carte : MAME 0.289, irem/m72.cpp, configuration m72_8751 (m72_protected_map, m72_protected_portmap,
+# sound_protected_portmap, mcu_data_map) ; mesuré dans MAME (I1, imgfight/build/sonde/) :
+# - V30 à 8 MHz : ROM 0x00000-0x7FFFF (0x20000-0x3FFFF vaut 0, jamais lu), 0xFFFF0 lit 0x7FFF0 ; RAM de travail
+#   0xA0000-0xA3FFF ; DPRAM (MB8421, 2 K × 16) en 0xB0000-0xB0FFF ; le reste comme R-Type (sprites, palettes, plans,
+#   RAM du Z80 en 0xE0000). Ports comme R-Type, plus 0xC0 : le second verrou du son (« soundlatch2 »), qui fait la
+#   NMI du Z80.
+# - Le code est dans CS = 0x0040, comme R-Type. INT 20h (0x0049E) est la trame, INT 22h (0x0049C) la ligne raster.
+# - Démarrage : le V30 exécute du code que le MCU écrit dans la DPRAM, de la trame 16 à la trame 481 (environ 20
+#   millions de lectures, des dizaines de blocs successifs dans B000:0000-01FF) ; pas d'interruption de trame avant
+#   la trame 486 (deux lectures du vecteur à la trame 350 : la somme de contrôle de la ROM, comme R-Type).
+# - Ensuite, à chaque trame, le V30 écrit le dernier mot de la DPRAM (0xB0FFE, INT0 du MCU) et le MCU en lit les deux
+#   octets (0xCFFE-0xCFFF, ce qui baisse INT0).
+# - Les voix : le V30 écrit le numéro au port 0xC0 ; le Z80, réveillé par sa NMI, le lit au port 0x84 et l'écrit au
+#   port 0x82 (« mculatch », INT1 du MCU) ; le MCU pose l'adresse (MOVX 0x0000 et 0x0001), lit les octets (MOVX
+#   0x0000, environ 146 par trame, à 8 kHz) et les sort sur son port 1 (le DAC). INT0 et INT1 sont prises sur le
+#   niveau (IT0 = IT1 = 0) ; les minuteurs 0 et 1 tournent (TCON = 0x50 pendant une voix).
+# - Le MCU (8 MHz, 12 périodes par cycle machine) : Lua voit ses registres (sauf SCON, PCON, SBUF), sa RAM interne
+#   (espace « idata », 0x00-0x7F ; 0x80-0xFF lit 0) et ses espaces « xdata » et « sfr » (écoutes possibles).
+# - DSW au repos 0xF5FF (3 vies, Normal, 1C_1C, mode 1, sons de démo, droite, sans arrêt).
+[carte]
+modele = "m72_8751"
+dsw_repos = 0xF5FF
+
+# Image Fight (Irem, 1988, carte M72 avec un i8751) : ce que l'analyse statique et la traduction du V30
+# (arcrecomp/v30/) doivent savoir du jeu (phase I4).
+#
+# Faits relevés dans la ROM de l'utilisateur (lue en mémoire par imgfight_rom.py, rien d'extrait) et dans MAME 0.289
+# (irem/m72.cpp, m72_8751 ; sondes de I1) :
+# - RESET : FFFF:0000 lit 0x7FFF0 (imgfight_rom.py) : DI, puis BR 0040h:0747h. Deux instructions, d'où la zone
+#   0xFFFF0-0xFFFFF.
+# - La table des vecteurs est en ROM (0x00000-0x003FF), avec la base 20h du uPD71059, comme R-Type : INT 20h (trame) va
+#   en 0040:009E, INT 21h en 0040:0098, INT 22h (ligne raster) en 0040:009C, INT 23h en 0040:073A, les 252 autres en
+#   0040:009A.
+# - La ROM du programme : h0/l0 en 0x00000-0x1FFFF, h3/l3 en 0x40000-0x7FFFF ; 0x20000-0x3FFFF vaut 0 (jamais lu,
+#   mesuré en I1) : ce n'est pas une zone de code. Le CS de chaque zone n'est qu'indicatif : ce sont les racines qui
+#   décident.
+# - De la trame 16 à la trame 481, le V30 exécute du code que le MCU écrit dans la DPRAM (0xB0000-0xB01B6, 242
+#   adresses mesurées en I1) : ce code n'est pas dans la ROM, l'analyse ne le voit pas (voir la phase I4 de
+#   PLAN-IMAGE-FIGHT.md).
+[v30]
+traducteur = "v30.translate"
+garde = "IMGFIGHT"
+zones_code = [[0x0040, 0x00400, 0x20000], [0x0040, 0x40000, 0x80000], [0xFFFF, 0xFFFF0, 0x100000]]
+reset = [0xFFFF, 0x0000]
+vecteurs = 256
+cs_pointeurs = 0x0040
+temoin_trame = 0xA33CE
+noms_racines = [[0x0049E, "irq_trame"], [0x00498, "irq_21"], [0x0049C, "irq_raster"], [0x00B3A, "irq_23"], [0x0049A, "int_par_defaut"], [0xFFFF0, "reset"]]
+attentes = [[0x00485, 0x0047D]]
+zones_interpretees = [[0xB0000, 0xB1000]]
+racines = [[0x0040, 0x0000, "sortie_dpram"]]
+
+[oracle]
+set = "imgfight"
+rompath = "~/Downloads/arcade"
+vecteur = 0x80
+zones = [
+    ["ram", 0xA0000, 0xA3FFF],
+    ["sprites", 0xC0000, 0xC03FF],
+    ["palette1", 0xC8000, 0xC8BFF],
+    ["palette2", 0xCC000, 0xCCBFF],
+    ["plan_a", 0xD0000, 0xD3FFF],
+    ["plan_b", 0xD8000, 0xDBFFF],
+    ["z80", 0xE0000, 0xEFFFF],
+    ["dpram", 0xB0000, 0xB0FFF],
+    ["mcu_ram", 0x0, 0x7F, "mcu"],
+]
+registres = ["AW", "BW", "CW", "DW", "SP", "BP", "IX", "IY", "PS", "SS", "DS0", "DS1", "PC", "PSW"]
+registres_mcu = ["PC", "SP", "PSW", "A", "B", "DPTR", "IE", "IP", "TCON", "TMOD", "TL0", "TH0", "TL1", "TH1", "P0", "P1", "P2", "P3"]
+port_son = 0x00
+port_son2 = 0xC0
+port_dma = 0x04
+port_dip = ":DSW"
+ym = [0x00, 0x01]
+dac = [0x82, 0x82]
+dac_mcu = true
+temoins = [["reentree", 0xA33CE], ["vies", 0xA333C], ["etape", 0xA32ED], ["hors_jeu", 0xA33DD]]
+
+[oracle.entrees]
+coin1 = [":IN1", "Coin 1"]
+coin2 = [":IN1", "Coin 2"]
+start1 = [":IN1", "1 Player Start"]
+start2 = [":IN1", "2 Players Start"]
+service = [":IN1", "Service"]
+service1 = [":IN1", "Service 1"]
+up1 = [":IN0", "P1 Up"]
+down1 = [":IN0", "P1 Down"]
+left1 = [":IN0", "P1 Left"]
+right1 = [":IN0", "P1 Right"]
+fire1 = [":IN0", "P1 Button 1"]
+force1 = [":IN0", "P1 Button 2"]
+up2 = [":IN0", "P2 Up"]
+down2 = [":IN0", "P2 Down"]
+left2 = [":IN0", "P2 Left"]
+right2 = [":IN0", "P2 Right"]
+fire2 = [":IN0", "P2 Button 1"]
+force2 = [":IN0", "P2 Button 2"]
+
+# Le jeu seul, hors collection (arc installer) : son dossier sous ~/Games
+[installation]
+dossier = "Image-Fight-ArcRecomp"
+
+# Les portes communes (arcrecomp/irem/portes/) : les scénarios de la porte du programme traduit (I4 ; lead_i3 a sa référence
+# dans build/verif_lead_i3/mame) et les cas de la reprise (I5)
+[portes]
+traduit = ["demo", "aleatoire", "sensibilite", "partie", "lead_i3"]
+reprise = ["demo:3000", "aleatoire:5000", "partie:60000", "lead_i3:20000"]
+sauvegarde = ["demo:700,2000"]
+
+# Le frontal (irem-m72/port/jeu_m72.h, la description du jeu pour le port commun) : son C est écrit à la construction.
+# Image Fight : sa description pour le port commun de la famille M72 (irem-m72/port/jeu_m72.h) : la carte M72 avec son i8751 et ses ROM, les interrupteurs, le programme du V30 traduit par
+# ArcRecomp (le C exact, build/generated/, avec le point d'attente d'I5 et l'interpréteur de secours pour le code que le
+# MCU écrit dans la DPRAM), le son par le haut-parleur (le YM2151 et les voix du DAC, que le MCU écrit par son port 1),
+# l'écran vertical, la police de la borne et ce que le rejeu compare à l'oracle de MAME. Tout le reste (machine, son,
+# image, rejeu) est commun (dettes de code et Image Fight, 2026-12-14).
+# Les interrupteurs DIP sont ceux d'Image Fight dans MAME 0.289 (INPUT_PORTS imgfight, COIN_MODE_1 et COIN_MODE_2_A
+# de m72.cpp), avec les mêmes valeurs par défaut (M72_8751_DSW_REPOS, 0xF5FF). Les entrées suivent INPUT_PORTS common,
+# comme R-Type. L'écran de la borne est vertical (ROT270) : l'image reste dans son sens, rotation = 270 dit au frontal
+# de la tourner.
+# La police de la borne : les tuiles du plan A (« tiles0 ») aux codes ASCII, relevées le 2026-12-11 : l'espace, « ! »,
+# l'apostrophe, « , », « - », « . », « / », les chiffres, « : », « ? » et les capitales. Elles sont couchées dans la ROM
+# (l'écran est tourné de 270°) : chaque glyphe est redressé d'un quart de tour à gauche. Stylos : 0 le fond (transparent
+# dans le menu), 2 le trait, 3 l'ombre.
+[frontal]
+zip = "imgfight.zip"
+haut_parleur = 1
+police = { signes = " !',-./0123456789:?ABCDEFGHIJKLMNOPQRSTUVWXYZ", fond = 0, trait = 2, ombre = 3, deux_points = -1 }
+lecture_fin = 0x81
+version_disque = 1
+zones = "M72_ZONES_IMGFIGHT"
+boucle = [0x0040, 0x007D, 0x0085]
+rotation = 270
+police_couchee = 1
+vblank_acceleration = 600
+puces_son = [["musique", "Musique", "Music", 0], ["voix", "Voix", "Voices", 0]]
+
+# Les interrupteurs DIP de MAME 0.289. Chaque liste de choix : [nom, texte français, texte anglais, valeur] ; le premier choix est
+# la valeur par défaut. Les listes, dans l'ordre du C.
+[choix]
+VIES = [
+    ["3", "3", "3", 0x0003],
+    ["2", "2", "2", 0x0002],
+    ["4", "4", "4", 0x0001],
+    ["5", "5", "5", 0x0000],
+]
+DIFFICULTE = [
+    ["normal", "normale", "normal", 0x000C],
+    ["difficile", "difficile", "hard", 0x0008],
+    ["tres_difficile", "très difficile", "hardest", 0x0004],
+    ["mise_au_point", "mise au point, 2 tours", "debug mode 2 lap", 0x0000],
+]
+NON_BAS = [
+    ["non", "non", "off", 0xFFFF],
+    ["oui", "oui", "on", 0x0000],
+]
+OUI_BAS = [
+    ["oui", "oui", "on", 0x0000],
+    ["non", "non", "off", 0xFFFF],
+]
+MODE_PIECES = [
+    ["1", "1 (un réglage)", "1 (one setting)", 0x0400],
+    ["2", "2 (pièces A et B)", "2 (coins A and B)", 0x0000],
+]
+PIECES = [
+    ["1C_1C", "1 pièce, 1 crédit", "1 coin 1 credit", 0x00F0],
+    ["2C_1C", "2 pièces, 1 crédit", "2 coins 1 credit", 0x00E0],
+    ["3C_1C", "3 pièces, 1 crédit", "3 coins 1 credit", 0x00D0],
+    ["4C_1C", "4 pièces, 1 crédit", "4 coins 1 credit", 0x00C0],
+    ["5C_1C", "5 pièces, 1 crédit", "5 coins 1 credit", 0x00B0],
+    ["6C_1C", "6 pièces, 1 crédit", "6 coins 1 credit", 0x00A0],
+    ["8C_3C", "8 pièces, 3 crédits", "8 coins 3 credits", 0x0010],
+    ["5C_3C", "5 pièces, 3 crédits", "5 coins 3 credits", 0x0020],
+    ["3C_2C", "3 pièces, 2 crédits", "3 coins 2 credits", 0x0030],
+    ["2C_3C", "2 pièces, 3 crédits", "2 coins 3 credits", 0x0040],
+    ["1C_2C", "1 pièce, 2 crédits", "1 coin 2 credits", 0x0090],
+    ["1C_3C", "1 pièce, 3 crédits", "1 coin 3 credits", 0x0080],
+    ["1C_4C", "1 pièce, 4 crédits", "1 coin 4 credits", 0x0070],
+    ["1C_5C", "1 pièce, 5 crédits", "1 coin 5 credits", 0x0060],
+    ["1C_6C", "1 pièce, 6 crédits", "1 coin 6 credits", 0x0050],
+    ["gratuit", "jeu gratuit", "free play", 0x0000],
+]
+PIECE_A = [
+    ["1C_1C", "1 pièce, 1 crédit", "1 coin 1 credit", 0x0030],
+    ["2C_1C", "2 pièces, 1 crédit", "2 coins 1 credit", 0x0020],
+    ["3C_1C", "3 pièces, 1 crédit", "3 coins 1 credit", 0x0010],
+    ["5C_1C", "5 pièces, 1 crédit", "5 coins 1 credit", 0x0000],
+]
+PIECE_B = [
+    ["1C_2C", "1 pièce, 2 crédits", "1 coin 2 credits", 0x00C0],
+    ["1C_3C", "1 pièce, 3 crédits", "1 coin 3 credits", 0x0080],
+    ["1C_5C", "1 pièce, 5 crédits", "1 coin 5 credits", 0x0040],
+    ["1C_6C", "1 pièce, 6 crédits", "1 coin 6 credits", 0x0000],
+]
+MEUBLE = [
+    ["debout", "debout", "upright", 0x0000],
+    ["cocktail", "cocktail", "cocktail", 0x0200],
+]
+
+# [clé, texte français, texte anglais, emplacement, masque, condition (masque, valeur), choix, change le jeu, lu au démarrage]
+[frontal.dips]
+liste = [
+    ["vies", "Vies", "Lives", "SW1:1,2", 0x0003, 0, 0, "VIES", 0, 0],
+    ["difficulte", "Difficulté", "Difficulty", "SW1:3,4", 0x000C, 0, 0, "DIFFICULTE", 0, 0],
+    ["sons_demo", "Son de la démonstration", "Demo sounds", "SW2:4", 0x0800, 0, 0, "OUI_BAS", 0, 0],
+    ["mode_pieces", "Mode du monnayeur", "Coin mode", "SW2:3", 0x0400, 0, 0, "MODE_PIECES", 0, 0],
+    ["pieces", "Monnayeur", "Coinage", "SW1:5-8", 0x00F0, 0x0400, 0x0400, "PIECES", 0, 0],
+    ["piece_a", "Pièce A", "Coin A", "SW1:5,6", 0x0030, 0x0400, 0x0000, "PIECE_A", 0, 0],
+    ["piece_b", "Pièce B", "Coin B", "SW1:7,8", 0x00C0, 0x0400, 0x0000, "PIECE_B", 0, 0],
+    ["ecran_retourne", "Écran retourné", "Flip screen", "SW2:1", 0x0100, 0, 0, "NON_BAS", 0, 0],
+    ["meuble", "Meuble", "Cabinet", "SW2:2", 0x0200, 0, 0, "MEUBLE", 0, 0],
+    ["mode_arret", "Mode arrêt (départ 2 arrête, 1 relance)", "Stop mode (start 2 stops, 1 resumes)", "SW2:6", 0x2000, 0, 0, "NON_BAS", 0, 0],
+    ["mode_test", "Mode de test de la carte", "Service mode", "SW2:8", 0x8000, 0, 0, "NON_BAS", 0, 1],
+]
+
+# Les recettes d'entraînement, chacune jugée sur son scénario (arcrecomp/irem/portes/porte_f2.sh) : scénario = recettes
+[f2]
+f2_niveau3 = "niveau=3,invulnerable=oui"
+f2_niveau6 = "niveau=6,invulnerable=oui"
+f2_tour2 = "tour=1,invulnerable=oui"
+f2_equipement = "vitesse=3,invulnerable=oui"
+f2_reapparition = "vitesse=1,vies_infinies=oui"
+
+# Les scénarios (tests/controls/), toujours les mêmes : les graines sont fixes.
+# une ligne « TRAME ACTION [ARGUMENTS] » par évènement, appliqué au début du VBLANK numéro TRAME. Les fichiers .txt sont
+# versionnés ; ce script les refait à l'identique.
+# Ce qu'on sait du jeu, mesuré dans MAME (imgfight/build/sonde/) : le démarrage dure environ 480 trames (le V30 exécute
+# le code que le MCU lui écrit dans la DPRAM), puis les tests de la carte, le titre et la démo. Une pièce à la trame
+# 3 000 et « start » à la trame 3 100 lancent la partie (vies posées à la trame 3 101). Sans aide, une partie au hasard
+# perd ses 3 vies vers la trame 5 400.
+# L'aide : « tenir A0042 10 » (la minuterie d'invulnérabilité après réapparition, voir game_profile.py). Avec elle, un
+# tir de 4 trames toutes les 8 et des déplacements au hasard, la partie va au bout : l'octet d'étape (0xA32ED) passe
+# par 2 (trame 11 989), 6, 7, 8, 9, 10, 13, 17, 20, 21, 23, 24 et 25 (trame 187 092) ; les vies sont remises à 0 à la
+# trame 190 362, à la fin du jeu, puis la démo reprend à l'étape 1 (trame 191 787 ; l'aide, toujours tenue, la rend
+# sans fin). Vu sur les images (imgfight/build/sonde/vues/, hors git).
+[scenarios]
+
+[scenarios.demo]
+genre = "fixe"
+entete = ["Écran d'attente seul, aucune entrée : démarrage (le code du MCU dans la DPRAM), tests de la",
+          "carte, titre et démo jouée par le jeu."]
+lignes = ["12000 end"]
+
+# Une partie qui va au bout avec l'aide : un crédit, départ, invulnérabilité tenue, tir de 4 trames toutes les 8, déplacements
+# tirés au hasard, le second bouton de temps en temps
+[scenarios.partie]
+genre = "partie_aidee"
+graine = 20261214
+fin = 200000
+avant = ["3000 press coin1 6", "3100 press start1 6",
+         "3110 tenir A0042 10    # invulnérabilité : minuterie d'après réapparition tenue (voir game_profile.py)"]
+periodiques = [[3200, 8, 4, "fire1"], [3500, 1500, 3, "force1"]]   # [début, période, durée, entrée]
+directions_debut = 3200
+durees = [4, 40]
+pauses = [0, 20]
+sens = ["up1", "down1", "left1", "right1"]
+entete = ["Partie qui va au bout avec l'aide (invulnérabilité tenue, 0xA0042) : un crédit, départ, tir de",
+          "4 trames toutes les 8, second bouton toutes les 1 500 trames, déplacements au hasard (graine {graine}).",
+          "La fin du jeu vient vers la trame 190 000, puis la démo reprend.",
+          "Fin à la trame {fin}."]
+
+# Entrées tirées au hasard, sans aide : deux crédits, départ, puis directions, tirs, second bouton, pièces et « start »
+[scenarios.aleatoire]
+genre = "seuils"
+graine = 20261215
+debut = 3200
+fin = 16000
+avant = ["3000 press coin2 5", "3030 press coin1 7", "3100 press start1 5"]
+seuils = [[0.45, "fire1", 1, 6], [0.52, "force1", 2, 6], [0.55, "start1", 3, 8], [0.56, "coin1", 4, 8], [1.0, "direction", 5, 60]]
+sens = ["up1", "down1", "left1", "right1"]
+pas = [1, 40]
+entete = ["Entrées tirées au hasard (graine {graine}), sans aide : deux crédits, départ, puis directions,",
+          "tirs, second bouton, pièces et « start » au hasard."]
+
+# La partie, coupée à la trame 20 000, avec un déplacement de moins (le premier après la trame 8 000)
+[scenarios.sensibilite]
+genre = "sensibilite"
+source = "partie"
+apres = 8000
+entree = ["up1", "down1", "left1", "right1"]
+coupe = 20000
+entete = ["Contrôle de sensibilité : la partie (partie.txt) jusqu'à la trame 20 000, moins une ligne :",
+          "« {retire} ». Le premier écart avec la partie doit tomber juste après."]

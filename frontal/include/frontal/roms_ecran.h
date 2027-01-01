@@ -1,7 +1,7 @@
 /*
  * frontal : les ROM du joueur, cherchées là où il les range, et l'écran qui les demande quand elles manquent (version
  * publique, 2026-12-16 : avant, un message d'erreur et la fin du programme).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * L'écran s'ouvre dans la fenêtre du jeu, sans borne : il dit quels jeux ont leurs ROM, prend les zips (ou les dossiers)
  * déposés sur la fenêtre, et sait chercher de nouveau (au Steam Deck en mode Jeu, rien ne se dépose : on copie les

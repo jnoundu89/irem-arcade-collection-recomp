@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+# Copyright (c) 2026, Mudora. GPL-3.0.
 """
 Met les bornes du carrousel (frontal/borne.h) dans un fichier C : pour chaque clé, CLE.png (de face) et CLE_cote.png (de trois
 quarts, l'avant tourné vers la gauche). Dans chaque image, les deux plus grandes surfaces noires sont l'écran et le fronton :

@@ -1,6 +1,6 @@
 /*
  * frontal : la cadence de l'écran choisie par le jeu (voir cadence.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef _WIN32
 #define _POSIX_C_SOURCE 200809L

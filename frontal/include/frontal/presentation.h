@@ -1,7 +1,7 @@
 /*
  * frontal : la présentation de l'image de la borne (lot F4) : rotation, lignes de balayage, masque RGB, légère
  * courbure, thèmes de couleurs, pixels nets ou lissage.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Tout passe par SDL_Renderer, sur la carte graphique, sans shader ni code tiers :
  * - l'image (une copie, mise au thème de couleurs.h) est posée dans une texture à la taille de sortie, dans le sens de

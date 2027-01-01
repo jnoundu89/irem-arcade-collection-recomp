@@ -1,5 +1,5 @@
-# license:BSD-3-Clause
-# copyright-holders:ArcRecomp
+# license:GPL-3.0
+# copyright-holders:Mudora
 """
 Nom :         interprete.py
 Description : écrit l'interpréteur V30 de secours (irem-m72 : src/v30_formes.inc) depuis le lift (v30/lift.py), en
@@ -8,9 +8,9 @@ Description : écrit l'interpréteur V30 de secours (irem-m72 : src/v30_formes.i
 Version :     0.1.0
 Créé :        10-12-2026
 Modifié :     10-12-2026
-Auteur :      ArcRecomp
+Auteur :      Mudora
 
-Usage : python3 -I v30/interprete.py [SORTIE]          (par défaut ~/ArcRecomp/irem-m72/src/v30_formes.inc)
+Usage : python3 -I v30/interprete.py [SORTIE]          (par défaut ~/ArcRecomp/cartes/irem-m72/src/v30_formes.inc)
         python3 -I v30/interprete.py --verifier [SORTIE]  (rend 1 si le fichier n'est plus celui que le lift donne)
 
 Le principe (docs/arcrecomp/NOTE-INTERPRETE.md). Le traducteur écrit le C d'une instruction dont il connaît les
@@ -23,7 +23,7 @@ table) lève Structurel, qui dit quel champ il faut fixer :
 - le champ mod du ModRM est toujours fixé ; rm et reg le sont seulement quand le lift en décide (rm de l'adresse
   effective, reg des groupes 80-83, C0-C1, D0-D3, F6-F7, FE-FF...). Sinon un registre choisi par reg ou rm est lu et
   écrit par son numéro à l'exécution (v30i_r16, v30i_r8, v30i_ecrire16, v30i_ecrire8).
-Les formes au C identique sont fusionnées. Hors des formes, le runtime (irem-m72/src/v30.c) fait lui-même ce qui ne
+Les formes au C identique sont fusionnées. Hors des formes, le runtime (cartes/irem-m72/src/v30.c) fait lui-même ce qui ne
 tient pas dans un gabarit : les préfixes de segment et de répétition (et la chaîne répétée, par les fonctions de
 chaînes écrites ici comme celles du traducteur), PREPARE (sa boucle d'affichage), le pas à pas (BRK), la file de
 préchargement, la frontière et les passages de main avec le code traduit.
@@ -46,7 +46,7 @@ from . import emit_c
 from . import lift
 from . import chaines_c
 
-SORTIE = Path.home() / "ArcRecomp" / "irem-m72" / "src" / "v30_formes.inc"
+SORTIE = Path.home() / "ArcRecomp" / "cartes" / "irem-m72" / "src" / "v30_formes.inc"
 CPU = "V30"                    # « V30 » (irem-m72), « V33 » ou « V35 » (irem-m92, L5d : --cpu) : les colonnes de cycles et les opcodes du lift
 OCTETS_DE_VALEUR = 6           # au plus : un déplacement de 16 bits et un immédiat de 16 bits, ou CALL seg:off
 # ce que le runtime fait lui-même (préfixes, répétitions, 0F, PREPARE)
@@ -414,7 +414,7 @@ def corps(lifter):
 
 
 def drapeaux(lifter, opcode):
-    """Les drapeaux de la table des formes (irem-m72/src/v30.c)."""
+    """Les drapeaux de la table des formes (cartes/irem-m72/src/v30.c)."""
     reads = chaines_c.reads_memory(lifter)
     if opcode == 0xFF:
         empties = lifter.positions[1].reg in VIDANTES_FF

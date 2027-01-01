@@ -1,6 +1,6 @@
 /*
  * frontal : une coroutine (voir coroutine.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef _WIN32
 #define _XOPEN_SOURCE 600            /* ucontext.h */

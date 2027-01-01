@@ -1,5 +1,5 @@
 # license:BSD-3-Clause
-# copyright-holders:Bryan McPhail, ArcRecomp
+# copyright-holders:Bryan McPhail, Mudora
 """
 Nom :         lift.py
 Description : traduit chaque instruction du NEC V30 (mode natif) en IR (v60/ir.py), comme le cœur NEC de
@@ -7,7 +7,7 @@ Description : traduit chaque instruction du NEC V30 (mode natif) en IR (v60/ir.p
 Version :     0.1.0
 Créé :        09-12-2026
 Modifié :     09-12-2026
-Auteur :      ArcRecomp
+Auteur :      Mudora
 
 Le modèle est le cœur NEC de MAME 0.289 (src/devices/cpu/nec, Bryan McPhail, BSD-3-Clause ; la copie lue est
 dans irem/reference/mame/nec/). Chaque gestionnaire de necinstr.hxx est transcrit ici en émission d'IR, dans

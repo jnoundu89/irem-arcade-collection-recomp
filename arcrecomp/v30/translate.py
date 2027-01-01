@@ -1,5 +1,5 @@
-# license:BSD-3-Clause
-# copyright-holders:ArcRecomp
+# license:GPL-3.0
+# copyright-holders:Mudora
 """
 Nom :         translate.py
 Description : traduit le programme d'un NEC V30 en C, une fonction C par fonction du jeu et une instruction à la
@@ -7,7 +7,7 @@ Description : traduit le programme d'un NEC V30 en C, une fonction C par fonctio
 Version :     0.1.0
 Créé :        09-12-2026
 Modifié :     09-12-2026
-Auteur :      ArcRecomp (sur le modèle de m68000/translate.py de la branche timing-model de DoDonPachi)
+Auteur :      Mudora (sur le modèle de m68000/translate.py de la branche timing-model de DoDonPachi)
 
 Usage : python3 -I tools/recompile.py [DOSSIER_OU_ZIP_DES_ROM] [--sortie DOSSIER]
         (le recompile.py du noyau lance celui-ci quand le profil du jeu dit TRANSLATOR = "v30.translate")
@@ -128,6 +128,13 @@ class Program:
             if address not in self.instructions or destination not in self.successors(address):
                 raise SystemExit(f"WAITS : {hex5(address)} -> {hex5(destination)} n'est pas un flot du programme")
         self.waits_written = set()
+        # les sorties du profil (SORTIES : {saut: où il va}) : un saut qui a jeté l'adresse de retour de sa fonction (ADD SP,4) pour
+        # rejoindre la boucle principale. Écrit comme un appel terminal, il empilerait un appel C à chaque passage ; il rend donc la
+        # main comme un retour ailleurs, jusqu'à v30_executer, qui reprend à cette adresse.
+        self.sorties = dict(getattr(game_profile, "SORTIES", {}))
+        for address, destination in self.sorties.items():
+            if address not in self.instructions or destination not in self.successors(address) or destination not in self.entries:
+                raise SystemExit(f"SORTIES : {hex5(address)} -> {hex5(destination)} n'est pas un flot du programme vers une racine")
         # la fonction qui porte chaque destination d'un point d'attente : la plus basse dont le corps la contient
         self.resume_hosts = {}
         for destination in sorted(set(self.waits.values())):
@@ -259,14 +266,17 @@ class FunctionWriter:
 
     def __init__(self, program, entry, strings):
         self.address_en_cours = None
+        self.logicielle = False
         self.program = program
         self.entry = entry
         self.body = program.bodies[entry]
         self.labels = set()
         self.strings = strings          # les fonctions de chaînes demandées : {(rep, opcode)}
 
-    def transfer(self, target):
+    def transfer(self, target, address=None):
         """Le C qui envoie l'exécution en 'target' : un goto dans la fonction, ou un appel terminal."""
+        if self.program.sorties.get(address, -1) == target:
+            return [f"v30.ip = 0x{(target - (self.program.cs[target] << 4)) & 0xFFFF:04X}u;      /* (sortie : SORTIES) */", "return;"]
         if target != self.entry and target in self.program.entries and target not in self.body:
             return [f"{self.program.names[target]}();", "return;"]
         if target not in self.body:
@@ -314,8 +324,10 @@ class FunctionWriter:
         if name in ("add4s", "sub4s", "cmp4s"):
             return [f"v30_{name}({values[0]});"]
         if name == "interrupt" and self.address_en_cours is not None:
-            # une interruption logicielle (DIV par zéro, CHKIND, BRKV...) : jamais prise dans les scénarios de Leo ; si elle
-            # l'était, une erreur fatale qui donne l'adresse, jamais un remplacement silencieux
+            if self.logicielle:
+                return [f"if ({values[0]}) v30_logicielle((uint8_t)({values[1]}), (uint16_t)({values[2]}));"]
+            # une interruption logicielle ailleurs que dans une instruction simple : jamais vue ; une erreur fatale qui donne
+            # l'adresse, jamais un remplacement silencieux
             return [f"if ({values[0]}) v30_fatal(\"interruption logicielle, vecteur %02X, en {hex5(self.address_en_cours)} : "
                     f"non modélisée\", (unsigned)({values[1]}));"]
         raise Unsupported(f"effet {name}")
@@ -350,6 +362,12 @@ class FunctionWriter:
                 dynamic_total.append(printer.expr(clock))
         total = " + ".join(dynamic_total + ([str(constant_total)] if constant_total or not dynamic_total else []))
         at_end = all(mark == len(statements) for mark, _ in clocks)
+        # une interruption logicielle (DIV par zéro : Dragon Breed en prend) : l'interruption, puis la suite de l'instruction,
+        # puis le gestionnaire ; les 8 cycles de PUSH PSW s'ajoutent à ceux de l'instruction
+        self.logicielle = at_end and control.kind == "next" and any(
+            isinstance(s, ir.Effect) and s.name == "interrupt" for s in statements)
+        if self.logicielle:
+            total += " + (v30_logicielle_prise ? V30_CYCLES_PUSHF : 0)"
         for index, statement in enumerate(statements):
             if not at_end:
                 for mark, clock in clocks:
@@ -372,7 +390,11 @@ class FunctionWriter:
         kind = control.kind
         tail = []                  # après le bloc de l'instruction
         following = program.following(address)
-        if kind in ("next", "halt"):
+        if self.logicielle:
+            lines.append("if (v30_logicielle_prise)")
+            lines += ["{", f"\tif (v30_logicielle_aller(0x{cs:04X}u, 0x{next_ip:04X}u)) return;", "}", "else", "{"]
+            lines += ["\t" + self.boundary(address, f"0x{next_ip:04X}u", following), "}"]
+        elif kind in ("next", "halt"):
             lines.append(self.boundary(address, f"0x{next_ip:04X}u", following))
         elif kind == "goto" and address in program.outside:
             # hors des zones de code (de la RAM) : par le runtime, donc l'interpréteur de secours
@@ -381,7 +403,7 @@ class FunctionWriter:
             lines.append("return;")
         elif kind == "goto":
             lines.append(self.boundary(address, printer.expr(control.ip), control.target))
-            lines += self.transfer(control.target)
+            lines += self.transfer(control.target, address)
         elif kind == "branch":
             lines.append(f"if ({printer.expr(control.condition)})")
             lines.append("{")
@@ -390,7 +412,7 @@ class FunctionWriter:
                 lines += [f"\tv30_sauter({printer.expr(control.ip)});", "\treturn;"]
             else:
                 lines.append("\t" + self.boundary(address, printer.expr(control.ip), control.target))
-                lines += ["\t" + line for line in self.transfer(control.target)]
+                lines += ["\t" + line for line in self.transfer(control.target, address)]
             lines.append("}")
             lines.append(self.boundary(address, f"0x{next_ip:04X}u", following))
         elif kind == "call":

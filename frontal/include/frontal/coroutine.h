@@ -1,6 +1,6 @@
 /*
  * frontal : une coroutine, pour faire tourner la borne traduite sur sa propre pile.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Le programme traduit garde la main : il appelle la carte, qui appelle ses écoutes (le début du VBLANK). Pour que le
  * frontal avance la borne trame par trame (« avancer d'une trame », section 2 de FRONTAL.md), la borne tourne sur une

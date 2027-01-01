@@ -1,17 +1,21 @@
 /*
  * frontal : le main d'une collection de jeux, de la même famille de cartes ou non (voir frontal.h, frontal_collection_jeu).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * (Repris de irem-m72/port/rejeu_m72.c, jeu_m72_lancer_collection, quand R-Type Leo, de la famille M92, est entré dans la
  * collection R-Type.) Les programmes traduits des jeux y sont chacun sous ses propres noms (construire_jeu.sh, COLLECTION).
  */
 #include "frontal/frontal.h"
+#include "frontal/roms_ecran.h"
+#include "frontal/vitrine.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define JEUX_MAX 8
+#if ROMS_JEUX_MAX < VITRINES_MAX
+#error "l'écran des ROM ne montre pas tous les jeux"
+#endif
 
 static const frontal_collection_jeu *jeux_collection;
 
@@ -23,13 +27,17 @@ static void choisir(int i)
 
 int frontal_lancer_jeux(const char *nom, const char *cle, const frontal_collection_jeu *jeux, int n, int argc, char **argv)
 {
-	static frontal_jeu fj[JEUX_MAX];
+	static frontal_jeu fj[VITRINES_MAX];
 	int choisi = 0, par_option = 0, m = 0, rejeu = 0;
 	char **args = (char **)malloc(((size_t)argc + 1) * sizeof(char *));
 	if (!args || n < 1)
 		return 1;
-	if (n > JEUX_MAX)
-		n = JEUX_MAX;
+	if (n > VITRINES_MAX)
+	{
+		fprintf(stderr, "%s : %d jeux, %d au plus\n", nom, n, VITRINES_MAX);
+		free(args);
+		return 1;
+	}
 	for (int i = 0; i < argc; i++)
 	{
 		if (i > 0 && !strcmp(argv[i], "--jeu") && i + 1 < argc)

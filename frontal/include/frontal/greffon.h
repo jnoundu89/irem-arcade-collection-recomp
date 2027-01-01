@@ -2,7 +2,7 @@
  * frontal : le greffon d'un jeu (FRONTAL.md, section 1), un petit module en C qui connaît son programme : il suit la partie,
  * dessine par-dessus l'image, et donne ses outils à la barre de debug (debug.h). Suivre et dessiner ne change jamais l'état de
  * la borne ; seuls 'agir' et 'tenir' écrivent dans la mémoire du jeu, et la partie est alors mise à part.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef FRONTAL_GREFFON_H
 #define FRONTAL_GREFFON_H

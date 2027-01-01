@@ -1,6 +1,6 @@
 /*
  * frontal : une image dans le sens de l'écran (voir image.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/image.h"
 

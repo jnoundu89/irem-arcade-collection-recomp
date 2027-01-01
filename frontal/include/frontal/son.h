@@ -2,7 +2,7 @@
  * frontal : la sortie du son. Le flot natif de la borne (mono, à sa fréquence) est rééchantillonné vers la carte son,
  * avec un pas réglable à chaque trame : 1 en 55 Hz d'origine, 60 / 55,0176 en 60 Hz (le son suit le jeu), et la
  * petite correction qui garde la file à sa latence quand l'image est calée sur l'écran.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Filtre : sinus cardinal fenêtré (Kaiser, bêta 8), 32 points, 512 phases interpolées, coupure à 0,45 fois la plus
  * basse des deux fréquences. Le passage en 16 bits se fait vers zéro, comme MAME.

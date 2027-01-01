@@ -1,7 +1,7 @@
 /*
  * frontal : la vitrine de chaque jeu, ce que le menu et le carrousel en montrent, même s'il n'a jamais été lancé : son logo,
  * une démonstration entière avec son son, la police de sa borne, quelques petits bruitages pour le menu.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Tout vient du jeu lui-même, par un processus enfant à basse priorité (processus.h) : la borne mise sous tension,
  * interrupteurs au repos, sans fenêtre ni réglages. Le résultat est dans DONNÉES/apercus (vitrine.dat et demo.dat), refait si la
@@ -38,9 +38,16 @@ typedef struct vitrine_jeu {
 void vitrines_brancher(int n, const vitrine_jeu *jeux);
 /* Les ROM d'un jeu viennent d'être trouvées (l'écran des ROM) : sa vitrine, qui avait échoué sans elles, est retentée */
 void vitrine_retenter(int rang, const char *roms);
+/* Avant le menu (2026-12-22, sa demande : les bornes allumées dès qu'il s'ouvre) : lit les vitrines gardées et calcule celles
+ * qui manquent ou ne sont plus à jour, toutes à la fois (un enfant par jeu), puis lit leurs scènes. 'progres' (ou NULL) est
+ * appelé à chaque tour avec le nombre de calculs finis et lancés ; s'il rend 1, les calculs en cours sont arrêtés (vitrines_suivre
+ * les reprendra). Rend le nombre de vitrines prêtes. */
+int vitrines_preparer(int (*progres)(int faites, int total, void *contexte), void *contexte);
 /* De temps en temps, pendant le jeu ou le menu : lit les vitrines prêtes et lance le calcul de la suivante qui manque.
  * Rend 1 tant qu'il en reste à calculer (le processus enfant est pris). */
 int vitrines_suivre(void);
+/* 1 si la vitrine du jeu est lue et a sa démonstration */
+int vitrine_prete(int rang);
 /* La couleur du jeu (0xRRGGBB) */
 uint32_t vitrine_accent(int rang);
 /* Sa borne dans le carrousel, ou NULL */

@@ -1,6 +1,6 @@
 /*
  * frontal : les défis (PLAN-FRONTAL-2.md) : une règle, un but, et une médaille selon les vaisseaux perdus. Aucun chrono.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Un défi se joue dans un mode à lui (MODE_DEFI, modes.h) : sa partie est à part, et une aide (équipement, rembobinage, debug...) lui
  * retire sa médaille. Les médailles sont dans DONNÉES/defis.txt.

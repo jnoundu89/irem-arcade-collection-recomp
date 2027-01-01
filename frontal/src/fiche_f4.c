@@ -1,6 +1,6 @@
 /*
  * frontal : les sections de la fiche du lot F4 (voir fiche_f4.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/fiche_f4.h"
 
@@ -46,7 +46,7 @@ int fiche_f4_nombre(const char *v, uint32_t *sortie)
 int fiche_f4_section(const char *texte, const char *section, fiche_f4_ligne ligne_lue, void *contexte, int *presente,
 	char *erreur, size_t taille)
 {
-	char ligne[512], courante[32] = "";
+	char ligne[1024], courante[32] = "";
 	int numero = 0;
 	*presente = 0;
 	while (*texte)

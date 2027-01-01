@@ -1,7 +1,7 @@
 /*
  * frontal : la barre de debug, par-dessus le jeu (clic du levier droit, ou F1) : comprendre ce qui se passe, agir dessus, avancer
  * image par image, vérifier le portage (les choix de l'utilisateur du 2026-12-16, PLAN-FRONTAL-2.md).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * L'ouvrir fige le jeu. Gauche et droite choisissent un outil, haut et bas sa valeur, A l'active ; L1 et R1 changent de groupe ;
  * R2 et L2 avancent et reculent d'une image, tenus ils continuent ; Y laisse tourner le jeu, la barre ouverte (le levier gauche

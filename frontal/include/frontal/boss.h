@@ -1,6 +1,6 @@
 /*
  * frontal : les départs du boss rush, juste avant chaque boss (modes.h), d'après la section [modes] de la fiche.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Chaque départ est un état de la borne, pris après avoir joué le niveau depuis son début : la musique du niveau en est
  * au même point que dans une partie sans mort, et le jeu a lui-même créé l'équipement. Le processus enfant des aperçus

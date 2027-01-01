@@ -1,7 +1,7 @@
 /*
  * frontal : le coeur, qui fait avancer la borne trame par trame (sa coroutine) ; le jeu en fenêtre et le rejeu sans
  * fenêtre passent tous deux par lui.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef FRONTAL_COEUR_H
 #define FRONTAL_COEUR_H
@@ -19,6 +19,10 @@ int frontal_coeur_ouvrir_reprise(const frontal_machine *m, uint32_t dsw, const u
  * (*code : 0, ou le code d'erreur de executer). Si un point de reprise a été demandé (frontal_coeur_demander_reprise),
  * rend la main aussi là, en milieu de trame : frontal_coeur_au_point_de_reprise() le dit. */
 uint32_t frontal_coeur_trame(int *code);
+/* La plus grande pile de la borne vue à la fin d'une trame depuis le départ du programme, en octets. Au-delà de la taille normale
+ * (quelques Kio, mesurée sur tous les jeux), le programme traduit s'empile sans fin : un rejeu rend alors une erreur. */
+#define FRONTAL_PILE_NORMALE ((size_t)256 << 10)
+size_t frontal_coeur_pile_max(void);
 /* Demande à la borne de s'arrêter à son prochain point de reprise (rend 0 si elle ne sait pas) */
 int frontal_coeur_demander_reprise(void);
 /* 1 si la borne vient de rendre la main à son point de reprise (la demande est alors retirée) */

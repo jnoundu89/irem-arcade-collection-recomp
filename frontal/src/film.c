@@ -1,6 +1,6 @@
 /*
  * frontal : une suite d'images compressée (voir film.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Une image : le nombre de couleurs changées (2 octets), chacune (numéro, rouge, vert, bleu), puis les commandes :
  *   0 à 63     : autant de points plus un, qui suivent ;

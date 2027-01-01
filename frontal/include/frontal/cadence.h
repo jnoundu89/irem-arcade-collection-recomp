@@ -1,6 +1,6 @@
 /*
  * frontal : la cadence de l'écran choisie par le jeu (2026-12-16, sa décision : aucun réglage à faire sur aucun appareil).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Un jeu à 55,02 images par seconde (R-Type) ou à 60,01 (R-Type Leo) n'est régulier que sur un écran à cette fréquence, ou à un
  * multiple entier (165 Hz : chaque image de R-Type reste 3 balayages). À l'ouverture de chaque jeu, le frontal :

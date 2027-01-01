@@ -1,0 +1,172 @@
+# Fiche de Dragon Breed pour le frontal d'ArcRecomp. Des données seulement : aucun octet de ROM. Compilée dans l'exécutable. Format :
+# frontal/include/frontal/fiche.h. Les adresses sont celles du bus du V30 (RAM de travail en 0x88000), relevées le 2026-12-31 dans le
+# programme et sur les scénarios.
+
+[jeu]
+nom = Dragon Breed
+annee = 1989
+editeur = Irem
+
+[boutons]
+bouton1 = bouton_a | Tir | Fire
+# (vu à l'image, 2026-12-31 : près du sol, il fait descendre du dragon, ou y remonter ; ailleurs, rien)
+bouton2 = bouton_b | Descendre, monter | Get off, get on
+# Le mot en 0x880B4 est la tâche de l'interruption de trame : 2 chargement, 4 le jeu (et la démonstration), 6 les écrans de texte.
+# 0x88955 : bit 0 une partie, bit 1 deux joueurs, bit 2 le joueur 2 joue, bit 3 le niveau déjà annoncé, bit 5 la démonstration
+pause_depart = 0x880B4:2 = 4 si 0x88955:1 & 0x01 = 0x01
+
+[lieu]
+# Six niveaux, sur deux tours : 1 à 12 en 0x8895D (004C6 : la fin après le 12)
+niveau = 0x8895D:1
+
+[vitrine]
+# Ce que le menu montre du jeu : l'or du logo ; le logo, l'écran titre au VBLANK 900 (demo) ; la scène du carrousel : la troisième
+# démonstration, le niveau 3. Le bruit de la pièce : la commande que le jeu envoie à chaque crédit.
+accent = 0xE0B040
+logo = 900 | 0, 8, 384, 172
+demo = 6200, 1100
+piece = 0x89
+
+[infos]
+partie = 0x88955:1 & 0x21 = 0x01
+# Le score en BCD, trois octets ; la borne affiche deux zéros de plus
+score = 0x88966:3 bcd x100
+vies = 0x88958:1 - 1
+niveau_atteint = 0x8895D:1
+# La routine de l'objet du joueur (0x88CD0) : 0x1FA3 la fin de toute mort (04FA8 y pose « vie perdue »)
+joueur = 0x88CD0:2
+
+[scores]
+# Les dix fiches de 13 octets du classement (le score, le niveau, le nom sur neuf lettres), recopiées de la ROM au démarrage ; le
+# meilleur score du bandeau, trois octets, est rangé à part en 0x8896A
+debut = 0x88990
+taille = 130
+trame = 520
+meilleur = 0x8896A, 3
+
+[entrainement]
+# La partie commence quand le programme demande l'écran « STAGE 1 » (0192D : 0xCF77 en 0x88D3A) ; le décor du niveau n'est chargé
+# qu'après (0044F), d'après 0x8895D : écrire le niveau à ce moment suffit.
+apres = 600
+debut_partie = 0x88D3A:2 = 0xCF77 si 0x88955:1 & 0x0B = 0x01 et 0x8895D:1 = 1
+en_jeu = 0x880B4:2 = 4 si 0x88955:1 & 0x01 = 0x01
+en_vie = 0x88CEE:1 = 1
+choix = niveau | partie | 0x8895D:1 | Départ | Start | 1=niveau 1/stage 1, 2=niveau 2/stage 2, 3=niveau 3/stage 3, 4=niveau 4/stage 4, 5=niveau 5/stage 5, 6=niveau 6/stage 6
+vies = 0x88958:1 = 3
+# Les protections du joueur (0x88CDF) : chaque coup en retire une, il meurt au coup qui la trouve à 0 (0351E) ; la triche de la borne
+# (SW2:7) y écrit le même 10 (04E0E)
+tenir = invulnerable | 0x88CDF:1 = 0x0A | Invulnérable | Invulnerable
+
+[temps]
+# Les trames ralenties de « partie » (161 999 trames) : 110 à la vitesse d'origine, aucune avec un processeur deux fois plus rapide.
+facteur_sans_ralentissements = 2
+
+[succes]
+evenement = mort | joueur passe à 0x1FA3
+evenement = niveau_franchi | niveau_atteint monte
+succes = niveau_1 | niveau_atteint passe à 2 | Niveau 1 franchi | Stage 1 cleared
+succes = niveau_2 | niveau_atteint passe à 3 | Niveau 2 franchi | Stage 2 cleared
+succes = niveau_3 | niveau_atteint passe à 4 | Niveau 3 franchi | Stage 3 cleared
+succes = niveau_4 | niveau_atteint passe à 5 | Niveau 4 franchi | Stage 4 cleared
+succes = niveau_5 | niveau_atteint passe à 6 | Niveau 5 franchi | Stage 5 cleared
+succes = tour_1 | niveau_atteint passe à 7 | Premier tour fini | First loop cleared
+succes = sans_mort | niveau_atteint passe à 7 et sans mort depuis partie | Un tour sans perdre une vie | A loop without losing a life
+succes = sans_egratignure | niveau_franchi et sans mort depuis niveau | Un niveau sans une égratignure | A stage without a scratch
+succes = score_100k | score atteint 100000 | 100 000 points | 100,000 points
+succes = score_300k | score atteint 300000 | 300 000 points | 300,000 points
+succes = score_1m | score atteint 1000000 | 1 000 000 de points | 1,000,000 points
+statistique = parties | compte partie | Parties commencées | Games started
+statistique = vies_perdues | compte mort | Vies perdues | Lives lost
+statistique = niveaux_franchis | compte niveau_franchi | Niveaux franchis | Stages cleared
+statistique = meilleur_niveau | plus grand niveau_atteint | Meilleur niveau atteint | Best stage reached
+statistique = meilleur_score | plus grand score | Meilleur score | Best score
+
+[son]
+# Le jukebox (bonus). La liste est mesurée le 2026-12-31 : à l'écran du crédit, sons de la démonstration coupés, chaque commande 0x00 à
+# 0xFF jouée seule par le rejeu, précédée de 0x20, les notes du YM2151 et les écritures au DAC relevées : 0x00 à 0x0F, seize musiques
+# distinctes ; 0x2A à 0x82, des bruitages d'une voix, ceux de une ou deux notes laissés de côté ; 0x89 à 0x90, les huit voix. Les noms
+# viennent des commandes que le jeu envoie (--journal-commandes) dans « partie », « niveaux » et « aleatoire ».
+calme_dip = sons_demo=non
+calme_piece = 1000
+calme_pret = 1100
+arret = 0x20
+musique = 0x03 | Titre | Title | 0.00 + 8.79
+air = 0x09 | Annonce du niveau | Stage introduction | 5.20
+musique = 0x02 | Niveau 1, début | Stage 1, start | 0.00 + 6.04
+musique = 0x07 | Niveau 1, suite | Stage 1, continued | 0.00 + 91.40
+musique = 0x0D | Niveau 2 | Stage 2 | 0.00 + 82.17
+musique = 0x05 | Niveau 3 | Stage 3 | 0.00 + 60.53
+musique = 0x0B | Niveau 4 | Stage 4 | 0.00 + 57.14
+musique = 0x0C | Niveau 5 | Stage 5 | 0.00 + 50.42
+musique = 0x0A | Niveau 6, début | Stage 6, start | 0.00 + 134.95
+musique = 0x01 | Niveau 6, suite | Stage 6, continued | 107.21
+musique = 0x0F | Boss | Boss | 0.00 + 50.97
+air = 0x04 | Niveau franchi | Stage cleared | 8.80
+air = 0x00 | Fin du tour | Loop ending | 75.83
+air = 0x0E | Dernière vie perdue | Last life lost | 5.88
+musique = 0x06 | Continuer | Continue | 0.00 + 2.00
+musique = 0x08 | Musique 16 (jamais entendue dans les scénarios) | Music 16 (never heard in the scenarios) | 0.00 + 21.53
+bruitage = 0x2A | Bruitage 1 | Sound effect 1
+bruitage = 0x2B | Bruitage 2 | Sound effect 2
+bruitage = 0x2E | Bruitage 3 | Sound effect 3
+bruitage = 0x2F | Bruitage 4 | Sound effect 4
+bruitage = 0x30 | Bruitage 5 | Sound effect 5
+bruitage = 0x32 | Bruitage 6 | Sound effect 6
+bruitage = 0x34 | Bruitage 7 | Sound effect 7
+bruitage = 0x35 | Bruitage 8 | Sound effect 8
+bruitage = 0x38 | Bruitage 9 | Sound effect 9
+bruitage = 0x39 | Bruitage 10 | Sound effect 10
+bruitage = 0x3B | Bruitage 11 | Sound effect 11
+bruitage = 0x43 | Bruitage 12 | Sound effect 12
+bruitage = 0x44 | Bruitage 13 | Sound effect 13
+bruitage = 0x45 | Bruitage 14 | Sound effect 14
+bruitage = 0x48 | Bruitage 15 | Sound effect 15
+bruitage = 0x4A | Bruitage 16 | Sound effect 16
+bruitage = 0x4C | Bruitage 17 | Sound effect 17
+bruitage = 0x4D | Bruitage 18 | Sound effect 18
+bruitage = 0x4E | Bruitage 19 | Sound effect 19
+bruitage = 0x4F | Bruitage 20 | Sound effect 20
+bruitage = 0x50 | Bruitage 21 | Sound effect 21
+bruitage = 0x51 | Bruitage 22 | Sound effect 22
+bruitage = 0x52 | Bruitage 23 | Sound effect 23
+bruitage = 0x55 | Bruitage 24 | Sound effect 24
+bruitage = 0x56 | Bruitage 25 | Sound effect 25
+bruitage = 0x58 | Bruitage 26 | Sound effect 26
+bruitage = 0x5A | Bruitage 27 | Sound effect 27
+bruitage = 0x5B | Bruitage 28 | Sound effect 28
+bruitage = 0x5C | Bruitage 29 | Sound effect 29
+bruitage = 0x5E | Bruitage 30 | Sound effect 30
+bruitage = 0x5F | Bruitage 31 | Sound effect 31
+bruitage = 0x60 | Bruitage 32 | Sound effect 32
+bruitage = 0x61 | Bruitage 33 | Sound effect 33
+bruitage = 0x64 | Bruitage 34 | Sound effect 34
+bruitage = 0x65 | Bruitage 35 | Sound effect 35
+bruitage = 0x66 | Bruitage 36 | Sound effect 36
+bruitage = 0x67 | Bruitage 37 | Sound effect 37
+bruitage = 0x6C | Bruitage 38 | Sound effect 38
+bruitage = 0x6E | Bruitage 39 | Sound effect 39
+bruitage = 0x6F | Bruitage 40 | Sound effect 40
+bruitage = 0x70 | Bruitage 41 | Sound effect 41
+bruitage = 0x71 | Bruitage 42 | Sound effect 42
+bruitage = 0x72 | Bruitage 43 | Sound effect 43
+bruitage = 0x74 | Bruitage 44 | Sound effect 44
+bruitage = 0x75 | Bruitage 45 | Sound effect 45
+bruitage = 0x79 | Bruitage 46 | Sound effect 46
+bruitage = 0x7A | Bruitage 47 | Sound effect 47
+bruitage = 0x7B | Bruitage 48 | Sound effect 48
+bruitage = 0x7C | Bruitage 49 | Sound effect 49
+bruitage = 0x82 | Bruitage 50 | Sound effect 50
+bruitage = 0x89 | Voix 1 | Voice 1
+bruitage = 0x8A | Voix 2 | Voice 2
+bruitage = 0x8B | Voix 3 | Voice 3
+bruitage = 0x8C | Voix 4 | Voice 4
+bruitage = 0x8D | Voix 5 | Voice 5
+bruitage = 0x8E | Voix 6 | Voice 6
+bruitage = 0x8F | Voix 7 | Voice 7
+bruitage = 0x90 | Voix 8 | Voice 8
+
+[apercus]
+# (les images des départs, dans le menu : la pièce et Départ de f2_niveau3, puis 4 s de jeu)
+piece = 1040
+depart = 1160
+apres = 240

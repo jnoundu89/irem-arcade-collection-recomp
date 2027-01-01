@@ -1,7 +1,7 @@
 /*
  * frontal : le module commun des jeux d'ArcRecomp (chantier F, FRONTAL.md), en C99 avec SDL2. Il ne dépend d'aucune
  * carte : chaque jeu lui donne sa machine (machine.h), sa fiche (fiche.h) et, au besoin, un greffon (greffon.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Le jeu appelle frontal_lancer depuis son main. Options reconnues :
  *   --roms CHEMIN          les ROM (sinon celles des réglages)

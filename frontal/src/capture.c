@@ -1,6 +1,6 @@
 /*
  * frontal : les captures d'écran en PNG (voir capture.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Le PNG est écrit d'après la norme (W3C, PNG Second Edition), le flot zlib d'après les RFC 1950 et 1951 : rien n'est
  * repris d'une bibliothèque. Un seul bloc deflate à Huffman fixe (BTYPE 01) : les longueurs et les distances des

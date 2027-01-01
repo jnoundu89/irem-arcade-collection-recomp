@@ -5,7 +5,7 @@
  *   de la borne lue dans sa ROM au lancement ;
  * - « moderne sobre » : dessiné à la résolution de la fenêtre, police lisse, panneau opaque sur le jeu très assombri.
  * Aucun texte n'est coupé : ce qui ne tient pas sur une ligne passe sur la suivante.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Le menu ne fait que changer les réglages et dire ce qu'il faut faire ; le frontal applique (menu_traiter rend des
  * drapeaux).
@@ -37,6 +37,7 @@ enum {
 	MENU_JUKEBOX_FIN = 1 << 13,         /* la fermer (la partie reprend) */
 	MENU_LECTEUR = 1 << 14,             /* un geste du lecteur : menu_lecteur() */
 	MENU_PARTIR = 1 << 16,              /* (la galerie) s'entraîner contre l'ennemi choisi : menu_destination() */
+	MENU_LIGNE = 1 << 17,               /* (en ligne) un geste de la page : menu_ligne() */
 	MENU_JEU = 1 << 15                  /* (la collection) ouvrir le jeu menu_jeu_choisi() (le même : jouer) */
 };
 
@@ -77,6 +78,11 @@ int menu_destination(int *boss);
 void menu_oublier(void);
 /* Le geste demandé au lecteur (LECTEUR_... de lecteur.h), et l'entrée à jouer */
 int menu_lecteur(int *entree);
+/* (en ligne) Ouvre le menu sur sa page ; le geste demandé (après MENU_LIGNE) */
+enum { LIGNE_ARRETER, LIGNE_HEBERGER, LIGNE_REJOINDRE, LIGNE_CREER, LIGNE_CODE };
+const char *menu_ligne_code(void);      /* (LIGNE_CODE) le code écrit */
+void menu_ouvrir_ligne(void);
+int menu_ligne(void);
 /* L'emplacement choisi (après MENU_SAUVER ou MENU_CHARGER) */
 int menu_emplacement(void);
 int menu_ouvert(void);

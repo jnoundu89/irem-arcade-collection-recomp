@@ -1,6 +1,6 @@
 /*
  * frontal : les aperçus des départs de l'entraînement, pour le menu.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Ils sont pris dans le jeu lui-même, au premier lancement, par un processus enfant (processus.h) : la même borne, le
  * même coeur et les mêmes recettes que le jeu, sans fenêtre ni son, sans lire ni écrire aucun réglage, score ou

@@ -1,6 +1,6 @@
 /*
  * frontal : décompression « deflate » (RFC 1951), pour lire les ROM dans un zip sans bibliothèque tierce.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef FRONTAL_INFLATE_H
 #define FRONTAL_INFLATE_H

@@ -1,6 +1,6 @@
 /*
  * frontal : les trames hors partie, un drapeau commun à tout le frontal (lots F3 et F4).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Certaines trames de la borne ne sont pas la partie suivie : les trames d'avance du run-ahead (temps.c), la séance du
  * jukebox (sa borne redémarrée dans un lieu calme). Pendant elles, rien du suivi de la partie ne tourne : frontal.c ne

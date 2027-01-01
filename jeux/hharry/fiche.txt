@@ -1,0 +1,189 @@
+# Fiche de Hammerin' Harry pour le frontal d'ArcRecomp. Des données seulement : aucun octet de ROM. Compilée dans l'exécutable. Format :
+# frontal/include/frontal/fiche.h. Les adresses sont celles du bus du V30 (RAM de travail en 0xA0000), relevées le 2026-12-31 dans le
+# programme et sur les scénarios.
+
+[jeu]
+nom = Hammerin' Harry
+annee = 1990
+editeur = Irem
+
+[boutons]
+bouton1 = bouton_a | Marteau | Hammer
+bouton2 = bouton_b | Saut | Jump
+# Le mot en 0xA00F0 est la tâche de l'interruption de trame : 2 chargement, 4 le jeu (et la démonstration), 6 les écrans de texte.
+# 0xA099A : bit 5, un crédit ou une partie (jamais la démonstration)
+pause_depart = 0xA00F0:2 = 4 si 0xA099A:1 & 0x20 = 0x20
+
+[lieu]
+# Six niveaux (0 à 5 en 0xA0996), sur deux tours (0xA0998)
+niveau = 0xA0996:1 + 1
+tour = 0xA0998:1
+niveaux_par_tour = 6
+
+[vitrine]
+# Ce que le menu montre du jeu : le logo, l'écran titre au VBLANK 900 (demo) ; la scène : la deuxième démonstration, le chantier. Le bruit
+# de la pièce : la commande que le jeu envoie à chaque crédit.
+accent = 0xE8A030
+logo = 900 | 124, 6, 256, 150
+demo = 2600, 1100
+piece = 0x89
+
+[infos]
+# 0xA0A4B : 0 quand une partie se prépare (104FA), 0xFF dès que le joueur entre dans un niveau (1057B)
+partie = 0xA0A4B:1 = 0xFF si 0xA099A:1 & 0x20 = 0x20
+score = 0xA0A44:3 bcd
+vies = 0xA0A47:1 - 1
+niveau_atteint = 0xA0996:1
+tour = 0xA0998:1
+# La routine de l'objet du joueur (0xA0BE0) : 0x1E8F le début de toute mort (021B7)
+joueur = 0xA0BE0:2
+
+[scores]
+# Les dix fiches de 16 octets du classement, recopiées de la ROM au démarrage (1007D) ; le meilleur score du bandeau, trois octets, est
+# rangé à part en 0xA0A40
+debut = 0xA09A0
+taille = 160
+trame = 540
+meilleur = 0xA0A40, 3
+
+[entrainement]
+# La partie commence sur l'écran d'introduction (130E9) : le compte à rebours 0xA00FA y passe par 0x38 une seule fois, avant que le jeu
+# ne copie le niveau du joueur (0xA0A48) dans celui en cours (10580).
+apres = 600
+debut_partie = 0xA00FA:1 = 0x38 si 0xA099A:1 & 0x20 = 0x20 et 0xA0A4B:1 = 0 et 0xA00F0:2 = 2
+en_jeu = 0xA00F0:2 = 4 si 0xA099A:1 & 0x20 = 0x20
+en_vie = 0xA00F0:2 = 4
+choix = niveau | partie | 0xA0A48:1 | Départ | Start | 0=niveau 1/stage 1, 1=niveau 2/stage 2, 2=niveau 3/stage 3, 3=niveau 4/stage 4, 4=niveau 5/stage 5, 5=niveau 6/stage 6
+# (limite : l'écran qui ouvre une partie, 130E9, dessine un texte fixe, « STAGE 1 » ; seuls les suivants, 1318B, lisent le niveau)
+vies = 0xA0A47:1 = 3
+# L'invulnérabilité de la borne : le bit 7 de l'image des interrupteurs (0219D : le coup reçu est oublié) ; les autres bits de l'octet
+# sont relus à chaque trame (2E71D).
+tenir = invulnerable | 0xA0012:1 = 0xC0 si 0xA099A:1 & 0x20 = 0x20 | Invulnérable | Invulnerable
+# Le compteur de trames du chronomètre (2E12E), tenu à 0 : les secondes ne passent plus
+tenir = temps | 0xA00FC:1 = 0 si 0xA099A:1 & 0x20 = 0x20 | Temps infini | Infinite time
+
+[temps]
+# Les trames ralenties de « partie » (152 999 trames) : 377 à la vitesse d'origine ; avec un processeur deux ou trois fois plus rapide, 24
+# jusqu'à la trame 140 218, où une pose du scénario demande une section que le niveau n'a pas (JOURNAL du 2026-12-31).
+facteur_sans_ralentissements = 2
+
+[succes]
+evenement = mort | joueur passe à 0x1E8F
+evenement = niveau_franchi | niveau_atteint monte
+succes = niveau_1 | niveau_atteint passe à 1 | Niveau 1 franchi | Stage 1 cleared
+succes = niveau_2 | niveau_atteint passe à 2 | Niveau 2 franchi | Stage 2 cleared
+succes = niveau_3 | niveau_atteint passe à 3 | Niveau 3 franchi | Stage 3 cleared
+succes = niveau_4 | niveau_atteint passe à 4 | Niveau 4 franchi | Stage 4 cleared
+succes = niveau_5 | niveau_atteint passe à 5 | Niveau 5 franchi | Stage 5 cleared
+succes = tour_1 | tour passe à 1 | Premier tour fini | First loop cleared
+succes = sans_mort | tour passe à 1 et sans mort depuis partie | Un tour sans perdre une vie | A loop without losing a life
+succes = sans_egratignure | niveau_franchi et sans mort depuis niveau | Un niveau sans perdre une vie | A stage without losing a life
+succes = score_10k | score atteint 10000 | 10 000 points | 10,000 points
+succes = score_30k | score atteint 30000 | 30 000 points | 30,000 points
+succes = score_100k | score atteint 100000 | 100 000 points | 100,000 points
+statistique = parties | compte partie | Parties commencées | Games started
+statistique = vies_perdues | compte mort | Vies perdues | Lives lost
+statistique = niveaux_franchis | compte niveau_franchi | Niveaux franchis | Stages cleared
+statistique = meilleur_niveau | plus grand niveau_atteint | Meilleur niveau atteint | Best stage reached
+statistique = meilleur_score | plus grand score | Meilleur score | Best score
+
+[son]
+# Le jukebox (bonus). La liste est mesurée le 2026-12-31 : à l'écran du crédit, sons de la démonstration coupés, chaque commande 0x01 à
+# 0xFF jouée seule par le rejeu, précédée de 0x20 (tout couper) et de 0x21 (rouvrir les bruitages), les notes du YM2151 et les écritures
+# au DAC relevées : 0x01 à 0x10, les musiques ; 0x24 à 0x80, des bruitages d'une voix, ceux de moins de quatre notes laissés de côté ;
+# 0x89 à 0x9F, vingt-trois voix différentes. Les noms viennent des commandes que le jeu envoie (--journal-commandes) dans « partie »,
+# « niveaux » et « aleatoire ».
+calme_dip = sons_demo=non
+calme_piece = 1000
+calme_pret = 1100
+arret = 0x20
+air = 0x08 | Titre | Title | 7.98
+air = 0x0C | Départ | Start | 16.72
+musique = 0x01 | Niveau 1 | Stage 1 | 1.52 + 53.83
+musique = 0x02 | Niveau 2 | Stage 2 | 4.53 + 53.39
+musique = 0x04 | Niveau 3 | Stage 3 | 13.70 + 68.11
+musique = 0x03 | Niveau 4 | Stage 4 | 4.81 + 89.75
+musique = 0x05 | Niveau 5 | Stage 5 | 31.15 + 55.13
+musique = 0x06 | Niveau 6 | Stage 6 | 1.97 + 45.48
+musique = 0x09 | Boss | Boss | 0.00 + 34.27
+air = 0x0B | Niveau franchi | Stage cleared | 6.09
+air = 0x10 | Dernier niveau franchi | Last stage cleared | 45.19
+air = 0x0F | Fin | Ending | 37.76
+air = 0x0D | Vie perdue | Life lost | 3.82
+air = 0x0E | Dernière vie perdue | Last life lost | 3.40
+musique = 0x07 | Continuer | Continue | 10.00
+musique = 0x0A | Saisie du nom | Name entry | 0.00 + 15.38
+bruitage = 0x26 | Bruitage 1 | Sound effect 1
+bruitage = 0x2A | Bruitage 2 | Sound effect 2
+bruitage = 0x2B | Bruitage 3 | Sound effect 3
+bruitage = 0x2D | Bruitage 4 | Sound effect 4
+bruitage = 0x30 | Bruitage 5 | Sound effect 5
+bruitage = 0x31 | Bruitage 6 | Sound effect 6
+bruitage = 0x33 | Bruitage 7 | Sound effect 7
+bruitage = 0x35 | Bruitage 8 | Sound effect 8
+bruitage = 0x36 | Bruitage 9 | Sound effect 9
+bruitage = 0x37 | Bruitage 10 | Sound effect 10
+bruitage = 0x38 | Bruitage 11 | Sound effect 11
+bruitage = 0x3B | Bruitage 12 | Sound effect 12
+bruitage = 0x3C | Bruitage 13 | Sound effect 13
+bruitage = 0x3D | Bruitage 14 | Sound effect 14
+bruitage = 0x3E | Bruitage 15 | Sound effect 15
+bruitage = 0x3F | Bruitage 16 | Sound effect 16
+bruitage = 0x40 | Bruitage 17 | Sound effect 17
+bruitage = 0x41 | Bruitage 18 | Sound effect 18
+bruitage = 0x42 | Bruitage 19 | Sound effect 19
+bruitage = 0x43 | Bruitage 20 | Sound effect 20
+bruitage = 0x47 | Bruitage 21 | Sound effect 21
+bruitage = 0x4A | Bruitage 22 | Sound effect 22
+bruitage = 0x4C | Bruitage 23 | Sound effect 23
+bruitage = 0x4D | Bruitage 24 | Sound effect 24
+bruitage = 0x4E | Bruitage 25 | Sound effect 25
+bruitage = 0x4F | Bruitage 26 | Sound effect 26
+bruitage = 0x50 | Bruitage 27 | Sound effect 27
+bruitage = 0x56 | Bruitage 28 | Sound effect 28
+bruitage = 0x57 | Bruitage 29 | Sound effect 29
+bruitage = 0x58 | Bruitage 30 | Sound effect 30
+bruitage = 0x5B | Bruitage 31 | Sound effect 31
+bruitage = 0x5D | Bruitage 32 | Sound effect 32
+bruitage = 0x64 | Bruitage 33 | Sound effect 33
+bruitage = 0x66 | Bruitage 34 | Sound effect 34
+bruitage = 0x67 | Bruitage 35 | Sound effect 35
+bruitage = 0x68 | Bruitage 36 | Sound effect 36
+bruitage = 0x6C | Bruitage 37 | Sound effect 37
+bruitage = 0x6E | Bruitage 38 | Sound effect 38
+bruitage = 0x6F | Bruitage 39 | Sound effect 39
+bruitage = 0x71 | Bruitage 40 | Sound effect 40
+bruitage = 0x75 | Bruitage 41 | Sound effect 41
+bruitage = 0x7C | Bruitage 42 | Sound effect 42
+bruitage = 0x7E | Bruitage 43 | Sound effect 43
+bruitage = 0x80 | Bruitage 44 | Sound effect 44
+bruitage = 0x89 | Voix 1 | Voice 1
+bruitage = 0x8A | Voix 2 | Voice 2
+bruitage = 0x8B | Voix 3 | Voice 3
+bruitage = 0x8C | Voix 4 | Voice 4
+bruitage = 0x8D | Voix 5 | Voice 5
+bruitage = 0x8E | Voix 6 | Voice 6
+bruitage = 0x8F | Voix 7 | Voice 7
+bruitage = 0x90 | Voix 8 | Voice 8
+bruitage = 0x91 | Voix 9 | Voice 9
+bruitage = 0x92 | Voix 10 | Voice 10
+bruitage = 0x93 | Voix 11 | Voice 11
+bruitage = 0x94 | Voix 12 | Voice 12
+bruitage = 0x95 | Voix 13 | Voice 13
+bruitage = 0x96 | Voix 14 | Voice 14
+bruitage = 0x97 | Voix 15 | Voice 15
+bruitage = 0x98 | Voix 16 | Voice 16
+bruitage = 0x99 | Voix 17 | Voice 17
+bruitage = 0x9A | Voix 18 | Voice 18
+bruitage = 0x9B | Voix 19 | Voice 19
+bruitage = 0x9C | Voix 20 | Voice 20
+bruitage = 0x9D | Voix 21 | Voice 21
+bruitage = 0x9E | Voix 22 | Voice 22
+bruitage = 0x9F | Voix 23 | Voice 23
+
+[apercus]
+# (les images des départs, dans le menu : la pièce et Départ de f2_niveau3, puis 2 s de jeu : au niveau 6,
+#  sans joueur, Harry meurt avant la quatrième)
+piece = 1040
+depart = 1160
+apres = 100

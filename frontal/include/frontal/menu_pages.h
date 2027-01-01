@@ -2,7 +2,7 @@
  * frontal : le modèle des pages du menu. Ce que montre chaque page, sans rien dire de la façon de le dessiner
  * (menu_dessin.h, et carrousel.h pour le choix du jeu). menu.c garde la navigation (la page, l'élément choisi), reconstruit
  * la vue à chaque image à partir des réglages, et y applique les entrées.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Les textes sont courts : un libellé d'un ou deux mots, une valeur courte ; le détail est dans la ligne d'aide, montrée
  * pour l'élément choisi seulement. Les images du jeu qu'une page demande sont nommées ici, jamais copiées.
@@ -15,7 +15,7 @@
 /* Les pages */
 enum {
 	MP_ACCUEIL, MP_SAUVEGARDES, MP_ENTRAINEMENT, MP_OPTIONS, MP_AVANCE, MP_COMMANDES, MP_QUITTER,
-	MP_BONUS, MP_SUCCES, MP_STATISTIQUES, MP_BILAN, MP_JUKEBOX, MP_GALERIE, MP_DEFIS, MP_DEFI_FIN, MP_BOSS,
+	MP_BONUS, MP_SUCCES, MP_STATISTIQUES, MP_BILAN, MP_JUKEBOX, MP_GALERIE, MP_DEFIS, MP_DEFI_FIN, MP_BOSS, MP_LIGNE,
 	/* (la collection) le choix du jeu : le carrousel */
 	MP_COLLECTION,
 	/* les questions, en fenêtre par-dessus la page d'où l'on vient : seulement quand on perdrait quelque chose */
@@ -127,7 +127,8 @@ enum {
 	MID_GALERIE = 1510,                 /* + ennemi */
 	MID_DEFI = 1560,                    /* + défi */
 	MID_DEFI_REFAIRE = 1590, MID_DEFI_AUTRE,
-	MID_JEU = 1600                      /* + rang du jeu dans la collection */
+	MID_JEU = 1600,                     /* + rang du jeu dans la collection */
+	MID_LIGNE_HEBERGER = 1700, MID_LIGNE_REJOINDRE, MID_LIGNE_ADRESSE, MID_LIGNE_DELAI, MID_LIGNE_ARRETER, MID_LIGNE_CREER, MID_LIGNE_CODE
 };
 
 /* L'état de la navigation, que garde menu.c */
@@ -138,6 +139,7 @@ typedef struct menu_navigation {
 	int onglet;                         /* Jukebox ; Galerie : le niveau, à partir de 0 */
 	int scene;                          /* Galerie : la scène plutôt que le sprite */
 	int emplacement;                    /* Sauvegardes : l'emplacement visé par une confirmation (0 : Continuer) */
+	int saisie;                         /* En ligne : 1, l'adresse est en train de s'écrire ; 2, un code */
 	int capture, capture_secondes;      /* une capture de lien : l'action (-1 : aucune) */
 } menu_navigation;
 

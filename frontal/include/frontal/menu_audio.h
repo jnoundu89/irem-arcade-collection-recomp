@@ -1,7 +1,7 @@
 /*
  * frontal : les sons du menu, sur une sortie à eux (le jeu est en pause) : les bruitages des gestes, et le son de la
  * démonstration de la borne choisie dans le carrousel, d'une borne à l'autre en fondu.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * La sortie mélange dans son propre fil ; une scène que le carrousel ne demande plus s'éteint d'elle-même.
  */

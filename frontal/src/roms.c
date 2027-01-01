@@ -1,6 +1,6 @@
 /*
  * frontal : les ROM d'un jeu, conduites par une table (voir frontal/roms.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Le zip : on lit le répertoire central (signature 0x02014b50, trouvé par la fin de répertoire 0x06054b50), puis
  * l'en-tête local de chaque fichier voulu ; méthode 0 (stocké) ou 8 (deflate, inflate.c). Pas de zip64 : les ROM
@@ -29,8 +29,11 @@ static void ranger(const chargement *c, const frontal_rom *f, const uint8_t *oct
 	uint8_t *r = c->regions[f->region];
 	if (f->entrelace)
 	{
-		for (uint32_t i = 0; i < f->taille; i++)
+		const uint32_t coupe = f->entrelace == 2 ? f->taille / 2u : f->taille;
+		for (uint32_t i = 0; i < coupe; i++)
 			r[f->decalage + 2u * i] = octets[i];
+		for (uint32_t i = coupe; i < f->taille; i++)
+			r[f->recopie + 2u * (i - coupe)] = octets[i];
 		return;
 	}
 	memcpy(r + f->decalage, octets, f->taille);
@@ -225,9 +228,10 @@ int frontal_roms_charger(const frontal_rom *table, int n, uint8_t *const regions
 	for (int k = 0; k < n; k++)
 	{
 		const frontal_rom *f = &table[k];
-		const size_t bout = f->entrelace ? f->decalage + 2u * (size_t)f->taille - 1u : (size_t)f->decalage + f->taille;
+		const size_t bout = f->entrelace == 2 ? (size_t)f->decalage + f->taille - 1u
+			: f->entrelace ? f->decalage + 2u * (size_t)f->taille - 1u : (size_t)f->decalage + f->taille;
 		if (f->region < 0 || f->region >= n_regions || !regions[f->region] || bout > tailles[f->region]
-			|| (f->recopie && (size_t)f->recopie + f->taille > tailles[f->region]))
+			|| (f->recopie && (size_t)f->recopie + f->taille - (f->entrelace == 2) > tailles[f->region]))
 		{
 			snprintf(erreur, taille_erreur, TX("table des ROM fausse pour %s", "wrong ROM table for %s"), f->nom);
 			return 1;

@@ -1,6 +1,6 @@
 /*
  * frontal : la fiche d'un jeu (voir fiche.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/fiche.h"
 
@@ -151,13 +151,19 @@ static int condition_lire(char *valeur, frontal_condition *c)
 	return condition_ajouter(valeur, c) != 0 || (si && conditions_et(si + 4, c) != 0);
 }
 
+/* Le décalage de l'octet k d'une valeur, dans l'ordre du processeur de la borne */
+static uint32_t rang(const frontal_machine *m, uint32_t k, uint32_t taille)
+{
+	return 8 * (m->grand_boutiste ? taille - 1 - k : k);
+}
+
 uint32_t fiche_lire_memoire(const frontal_machine *m, uint32_t adresse, uint32_t taille)
 {
 	uint32_t v = 0;
 	for (uint32_t k = 0; m && m->lire && k < taille; k++)
 	{
 		const int o = m->lire(m->contexte, adresse + k);
-		v |= (uint32_t)(o < 0 ? 0 : o) << (8 * k);
+		v |= (uint32_t)(o < 0 ? 0 : o) << rang(m, k, taille);
 	}
 	return v;
 }
@@ -165,7 +171,7 @@ uint32_t fiche_lire_memoire(const frontal_machine *m, uint32_t adresse, uint32_t
 void fiche_ecrire(const frontal_machine *m, uint32_t adresse, uint32_t taille, uint32_t valeur)
 {
 	for (uint32_t k = 0; k < taille; k++)
-		m->ecrire(m->contexte, adresse + k, (uint8_t)(valeur >> (8 * k)));
+		m->ecrire(m->contexte, adresse + k, (uint8_t)(valeur >> rang(m, k, taille)));
 }
 
 int fiche_condition(const frontal_machine *m, const frontal_condition *c, int sans)
@@ -204,6 +210,23 @@ int fiche_moment_lire(char *valeur, frontal_moment *m)
 	return !m->present;
 }
 
+/* « v1, v2, ... » dans 'valeurs' (FICHE_VALEURS au plus) ; rend combien, ou 0 si la liste est vide ou mal formée */
+static int liste(char *p, uint32_t *valeurs)
+{
+	int n = 0;
+	while (p && *p && n < FICHE_VALEURS)
+	{
+		char *virgule = strchr(p, ',');
+		if (virgule)
+			*virgule++ = 0;
+		if (nombre(rogner(p), &valeurs[n]) != 0)
+			return 0;
+		n++;
+		p = virgule;
+	}
+	return n;
+}
+
 /* Une ligne de [entrainement] ; rend 0, ou 1 si elle est mal formée */
 static int entrainement(frontal_fiche *f, const char *cle, char *valeur)
 {
@@ -211,11 +234,11 @@ static int entrainement(frontal_fiche *f, const char *cle, char *valeur)
 	if (!strcmp(cle, "apres"))
 		return nombre(valeur, &f->entrainement.apres);
 	if (!strcmp(cle, "debut_partie") || !strcmp(cle, "en_jeu") || !strcmp(cle, "vies") || !strcmp(cle, "en_vie")
-		|| !strcmp(cle, "depart_avec"))
+		|| !strcmp(cle, "depart_avec") || !strcmp(cle, "suite_quand"))
 	{
 		frontal_moment *m = !strcmp(cle, "debut_partie") ? &f->entrainement.debut_partie
 			: !strcmp(cle, "en_jeu") ? &f->entrainement.en_jeu : !strcmp(cle, "vies") ? &f->entrainement.vies
-			: !strcmp(cle, "en_vie") ? &f->entrainement.en_vie : &f->entrainement.depart_avec;
+			: !strcmp(cle, "en_vie") ? &f->entrainement.en_vie : !strcmp(cle, "suite_quand") ? &f->entrainement.suite_quand : &f->entrainement.depart_avec;
 		return fiche_moment_lire(valeur, m);
 	}
 	if (!strcmp(cle, "departs"))
@@ -245,6 +268,30 @@ static int entrainement(frontal_fiche *f, const char *cle, char *valeur)
 		f->entrainement.departs.distance = v[3];
 		f->entrainement.departs.niveau = v[4];
 		f->entrainement.departs.cible = v[5];
+		return 0;
+	}
+	if (!strcmp(cle, "suite"))
+	{
+		char *parts[3] = { NULL, NULL, NULL };
+		if (morceaux(valeur, parts, 3) != 3 || f->entrainement.n_suites >= FICHE_SUITES || !parts[0][0])
+			return 1;
+		frontal_suite_fiche *u = &f->entrainement.suites[f->entrainement.n_suites++];
+		copier(u->cle, sizeof(u->cle), parts[0]);
+		return adresse_taille(parts[1], &u->adresse, &u->taille) != 0 || (u->n = liste(parts[2], u->valeurs)) == 0;
+	}
+	if (!strcmp(cle, "copie"))
+	{
+		char *parts[3] = { NULL, NULL, NULL };
+		uint32_t destination[FICHE_VALEURS], v[FICHE_VALEURS];
+		if (morceaux(valeur, parts, 3) != 3 || f->entrainement.n_copies >= FICHE_COPIES || !parts[0][0]
+			|| liste(parts[1], destination) != 1 || liste(parts[2], v) != 3)
+			return 1;
+		frontal_copie_fiche *p = &f->entrainement.copies[f->entrainement.n_copies++];
+		copier(p->cle, sizeof(p->cle), parts[0]);
+		p->adresse = destination[0];
+		p->source = v[0];
+		p->pas = v[1];
+		p->octets = v[2];
 		return 0;
 	}
 	if (!strcmp(cle, "avec"))
@@ -330,7 +377,7 @@ static int entrainement(frontal_fiche *f, const char *cle, char *valeur)
 	return 0;
 }
 
-/* Une ligne de [infos] : « partie = CONDITION », ou « clé = ADRESSE:TAILLE [bcd [x10]]
+/* Une ligne de [infos] : « partie = CONDITION », ou « clé = ADRESSE:TAILLE [& MASQUE] [bcd] [x10]
  * [- N] » ; rend 0, ou 1 si elle est mal formée */
 static int infos(frontal_fiche *f, const char *cle, char *valeur)
 {
@@ -350,31 +397,52 @@ static int infos(frontal_fiche *f, const char *cle, char *valeur)
 			return 1;
 		i->decalage = (int32_t)d;
 	}
+	char *et = strchr(valeur, '&');
+	uint32_t masque = 0;
+	if (et)
+	{
+		*et = 0;
+		if (nombre(rogner(et + 1), &masque) != 0 || !masque)
+			return 1;
+	}
 	char *v = rogner(valeur);
 	char *espace = strchr(v, ' ');
 	if (espace)
 	{
 		*espace = 0;
 		char *quoi = rogner(espace + 1), *fois = strchr(quoi, ' ');
-		if (fois)
+		const int seul = *quoi == 'x';              /* « x10 » sans « bcd » : un nombre binaire */
+		if (fois || seul)
 		{
-			*fois = 0;
-			fois = rogner(fois + 1);
+			if (fois)
+				*fois = 0;
+			fois = seul ? quoi : rogner(fois + 1);
 			uint32_t n = 0;
 			if (*fois != 'x' || nombre(fois + 1, &n) != 0 || n < 1 || n > 1000)
 				return 1;
 			i->facteur = (int32_t)n;
 		}
-		if (strcmp(quoi, "bcd"))
+		if (!seul && strcmp(quoi, "bcd"))
 			return 1;
-		i->bcd = 1;
+		i->bcd = !seul;
 	}
 	char *deux = strchr(v, ':');
 	i->taille = 1;
+	i->masque = masque;
 	if (deux)
 	{
 		*deux = 0;
 		if (nombre(rogner(deux + 1), &i->taille) != 0 || i->taille < 1 || i->taille > 4)
+			return 1;
+	}
+	char *crochet = strchr(v, '['), *ferme = crochet ? strchr(crochet, ']') : NULL;
+	i->pointeur = 0;
+	if (crochet)
+	{
+		if (!ferme)
+			return 1;
+		*crochet = *ferme = 0;
+		if (nombre(rogner(crochet + 1), &i->pointeur) != 0 || !i->pointeur)
 			return 1;
 	}
 	if (nombre(rogner(v), &i->adresse) != 0)
@@ -383,7 +451,7 @@ static int infos(frontal_fiche *f, const char *cle, char *valeur)
 	return 0;
 }
 
-/* Une ligne de [equiper] : « si = CONDITION », « clé = ADRESSE:TAILLE = V », « >= V » ou « | v1, v2, ... » ; rend 0,
+/* Une ligne de [equiper] : « si = CONDITION », « clé = ADRESSE:TAILLE = V », « >= V », « ?= V », « |= V » ou « | v1, v2, ... » ; rend 0,
  * ou 1 si elle est mal formée */
 static int equiper(frontal_fiche *f, const char *cle, char *valeur)
 {
@@ -397,35 +465,23 @@ static int equiper(frontal_fiche *f, const char *cle, char *valeur)
 	memset(e, 0, sizeof(*e));
 	copier(e->cle, sizeof(e->cle), cle);
 	char *barre = strchr(valeur, '|'), *plus = strstr(valeur, ">="), *egal = strchr(valeur, '=');
-	char *bits = strstr(valeur, "|=");
+	char *bits = strstr(valeur, "|="), *vide = strstr(valeur, "?=");
 	if (bits)
 		barre = NULL;
-	char *suite;
 	if (barre)
 	{
 		*barre = 0;
 		e->sorte = 3;
-		suite = barre + 1;
-		for (char *p = suite; p && *p && e->n < FICHE_VALEURS;)
-		{
-			char *virgule = strchr(p, ',');
-			if (virgule)
-				*virgule = 0;
-			if (nombre(rogner(p), &e->valeurs[e->n]) != 0)
-				return 1;
-			e->n++;
-			p = virgule ? virgule + 1 : NULL;
-		}
-		if (!e->n)
+		if ((e->n = liste(barre + 1, e->valeurs)) == 0)
 			return 1;
 	}
 	else if (plus || egal)
 	{
-		char *op = plus ? plus : bits ? bits : egal;
-		e->sorte = plus ? 2 : bits ? 4 : 1;
+		char *op = plus ? plus : bits ? bits : vide ? vide : egal;
+		e->sorte = plus ? 2 : bits ? 4 : vide ? 5 : 1;
 		*op = 0;
 		e->n = 1;
-		if (nombre(rogner(op + (plus || bits ? 2 : 1)), &e->valeurs[0]) != 0)
+		if (nombre(rogner(op + (plus || bits || vide ? 2 : 1)), &e->valeurs[0]) != 0)
 			return 1;
 	}
 	else
@@ -438,7 +494,7 @@ static int equiper(frontal_fiche *f, const char *cle, char *valeur)
 
 int fiche_lire(frontal_fiche *f, const char *texte, char *erreur, size_t taille)
 {
-	char ligne[512], section[32] = "";
+	char ligne[1024], section[32] = "";
 	int numero = 0;
 	memset(f, 0, sizeof(*f));
 	while (*texte)
@@ -604,16 +660,27 @@ int fiche_lire(frontal_fiche *f, const char *texte, char *erreur, size_t taille)
 				else f->scores.trame = v;
 				f->scores.present = f->scores.taille > 0 && f->scores.trame > 0;
 			}
-			else if (!strcmp(cle, "meilleur"))
+			else if (!strcmp(cle, "meilleur") || !strcmp(cle, "aussi"))
 			{
 				char *virgule = strchr(valeur, ',');
+				uint32_t ou = 0, combien = 0;
 				if (virgule)
 					*virgule = 0;
-				if (!virgule || nombre(rogner(valeur), &f->scores.meilleur) != 0
-					|| nombre(rogner(virgule + 1), &f->scores.taille_meilleur) != 0)
+				if (!virgule || nombre(rogner(valeur), &ou) != 0 || nombre(rogner(virgule + 1), &combien) != 0
+					|| (cle[0] == 'a' && (f->scores.n_aussi == FICHE_AUSSI || combien == 0)))
 				{
 					snprintf(erreur, taille, "fiche, ligne %d : « %s » mal formé (voir fiche.h)", numero, cle);
 					return 1;
+				}
+				if (cle[0] == 'a')
+				{
+					f->scores.aussi[f->scores.n_aussi][0] = ou;
+					f->scores.aussi[f->scores.n_aussi++][1] = combien;
+				}
+				else
+				{
+					f->scores.meilleur = ou;
+					f->scores.taille_meilleur = combien;
 				}
 			}
 		}

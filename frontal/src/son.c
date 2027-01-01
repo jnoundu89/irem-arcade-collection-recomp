@@ -1,6 +1,6 @@
 /*
  * frontal : la sortie du son (voir son.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * La position dans le flot d'entrée est tenue en virgule fixe, 32 bits de fraction : à 55 930 Hz, l'erreur d'arrondi
  * du pas est inférieure à un échantillon par jour.

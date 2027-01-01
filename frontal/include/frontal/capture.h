@@ -1,6 +1,6 @@
 /*
  * frontal : les captures d'écran en PNG (lot F4, FRONTAL.md, « Sauvegardes et suivi »).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * La capture est l'image exacte de la borne (machine->image : XRGB8888, sans marge), sans les filtres de l'écran,
  * tournée comme l'écran de la borne (machine->rotation) et agrandie à l'entier au besoin. Le PNG (RGB, 8 bits par

@@ -1,6 +1,6 @@
 /*
  * frontal : les ROM du joueur, cherchées puis demandées (voir roms_ecran.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #define _POSIX_C_SOURCE 200809L       /* stat() */
 

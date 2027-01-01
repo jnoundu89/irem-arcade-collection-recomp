@@ -1,6 +1,6 @@
 /*
  * frontal : les aperçus des départs (voir apercus.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Un fichier d'image : « ARCA », la version, la largeur et la hauteur (16 bits), le format (0 : RGB565), puis les points ;
  * petit-boutiste.
@@ -161,7 +161,7 @@ static uint32_t trame(uint32_t boutons, const frontal_recettes_choix *choix)
 	return numero;
 }
 
-/* Une valeur de la mémoire du jeu (taille 1 à 4 octets, petit-boutiste) */
+/* Une valeur de la mémoire du jeu (taille 1 à 4 octets, dans l'ordre de la machine) */
 static uint32_t lire_memoire(uint32_t adresse, uint32_t taille)
 {
 	return fiche_lire_memoire(borne, adresse, taille);

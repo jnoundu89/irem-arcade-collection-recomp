@@ -1,7 +1,7 @@
 /*
  * frontal : les succès et les statistiques (lot F4, FRONTAL.md, « Sauvegardes et suivi »), d'après la section
  * [succes] de la fiche.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Tout se lit dans la mémoire du jeu, rien n'y est écrit : les valeurs d'[infos] (infos.h, lues seulement pendant une
  * partie) et, pour un moment brut, machine->lire. Les évènements de la fiche (une vie perdue, un niveau franchi...)

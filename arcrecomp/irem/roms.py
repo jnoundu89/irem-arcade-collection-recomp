@@ -1,5 +1,5 @@
-# license:BSD-3-Clause
-# copyright-holders:ArcRecomp
+# license:GPL-3.0
+# copyright-holders:Mudora
 """
 Nom :         roms.py
 Description : les ROM d'un jeu des cartes Irem (M72, M84...) : l'espace du V30, la table C du banc commun, et
@@ -7,7 +7,7 @@ Description : les ROM d'un jeu des cartes Irem (M72, M84...) : l'espace du V30, 
 Version :     0.2.0
 Créé :        10-12-2026
 Modifié :     10-12-2026
-Auteur :      ArcRecomp
+Auteur :      Mudora
 
 Le chargement lui-même est commun à toutes les cartes : roms.py, à la racine du noyau (Rom, Ensemble, reconnaitre,
 region, extraire). Ce module y ajoute ce qui est propre aux cartes Irem à V30 :
@@ -44,9 +44,18 @@ def espace_v30(ensemble, roms):
     return bytes(espace)
 
 
+def suite(rom):
+    """Où va la seconde moitié d'une puce coupée en deux par ROM_CONTINUE, ou None ; les autres découpes ne se posent pas en C."""
+    if not rom.morceaux:
+        return None
+    if len(rom.morceaux) != 2 or rom.morceaux[0] != (rom.decalage, rom.taille // 2) or rom.morceaux[1][1] != rom.taille // 2:
+        raise SystemExit(f"{rom.nom} : seule une puce coupée en deux moitiés se pose dans nos chargeurs en C")
+    return rom.morceaux[1][0]
+
+
 def table_c(ensemble, garde):
     """L'en-tête C de la table des puces, pour le banc commun (irem/banc/roms.c). Le banc sait poser ROM_LOAD et
-    ROM_LOAD16_BYTE, un seul morceau, jusqu'à trois ROM_RELOAD : c'est tout ce que demandent les cartes Irem."""
+    ROM_LOAD16_BYTE, un ROM_CONTINUE à la moitié de la puce, jusqu'à trois ROM_RELOAD : c'est tout ce que demandent les cartes Irem."""
     regions = list(ensemble.regions)
     lignes = [
         "/* Écrit par arcrecomp/irem/roms.py depuis le profil du jeu : la table des puces de l'ensemble MAME, sans aucun",
@@ -66,13 +75,13 @@ def table_c(ensemble, garde):
         lignes.append(f'\t{{ "{nom}", 0x{ensemble.regions[nom]:X}u, 0x{ensemble.fond.get(nom, 0):02X}u }},')
     lignes += ["};", "", "static const banc_rom BANC_ROMS[BANC_NOMBRE_ROMS] = {"]
     for rom in ensemble.roms:
-        if rom.charge not in ("octet", "entrelace") or rom.morceaux or len(rom.recharges) > 3:
-            raise SystemExit(f"{rom.nom} : le banc commun ne sait pas poser cette puce ({rom.charge}, morceaux, "
+        if rom.charge not in ("octet", "entrelace") or len(rom.recharges) > 3:
+            raise SystemExit(f"{rom.nom} : le banc commun ne sait pas poser cette puce ({rom.charge}, "
                              f"{len(rom.recharges)} ROM_RELOAD)")
         recharges = list(rom.recharges) + [0xFFFFFFFF] * (3 - len(rom.recharges))
         lignes.append(f'\t{{ "{rom.nom}", {regions.index(rom.region)}, 0x{rom.decalage:X}u, 0x{rom.taille:X}u, '
                       f'0x{rom.crc:08X}u, {int(rom.charge == "entrelace")}, '
-                      f'{{ {", ".join(f"0x{r:X}u" for r in recharges)} }} }},')
+                      f'{{ {", ".join(f"0x{r:X}u" for r in recharges)} }}, 0x{0xFFFFFFFF if suite(rom) is None else suite(rom):X}u }},')
     lignes += ["};", "", "#endif", ""]
     return "\n".join(lignes)
 

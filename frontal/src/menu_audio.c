@@ -1,6 +1,6 @@
 /*
  * frontal : les sons du menu (voir menu_audio.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/menu_audio.h"
 

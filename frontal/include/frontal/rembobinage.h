@@ -1,6 +1,6 @@
 /*
  * frontal : le rembobinage (lot F2) : la borne remonte le temps, une trame à la fois, jusqu'à 30 secondes.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * À chaque trame jouée, à l'arrêt du VBLANK et après la pose des entrées, le frontal retient l'état de la borne : la
  * part de la coroutine (sa pile en usage et ses registres, coeur.h) et les sections légères de la machine (etat.h,

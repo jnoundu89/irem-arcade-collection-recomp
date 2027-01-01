@@ -1,6 +1,6 @@
 /*
  * frontal : la présentation de l'image de la borne (voir presentation.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Repères. L'image de la borne fait largeur × hauteur points, « dans le sens de la borne ». Le rectangle d de la
  * fenêtre est celui de l'image montrée (dimensions échangées par une rotation de 90 ou 270). Dans le sens de la borne,

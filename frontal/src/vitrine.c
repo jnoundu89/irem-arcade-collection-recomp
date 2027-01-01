@@ -1,6 +1,6 @@
 /*
  * frontal : la vitrine de chaque jeu (voir vitrine.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Deux fichiers de sections nommées (etat.h) : vitrine.dat, gardé en mémoire (le logo, la police, les bruitages), et demo.dat, la
  * scène (film.h) et son son, lu quand le carrousel la montre et oublié ensuite.
@@ -268,6 +268,77 @@ static void lire_scene(vitrine *v)
 	v->son_n = n / sizeof(int16_t);
 }
 
+/* Lance l'enfant qui calcule la vitrine 'i', à cette place (processus.h) ; rend 0, ou -1. Sans chemin, l'enfant cherche les ROM
+ * lui-même ; il échoue s'il n'y en a pas, et n'est pas relancé. */
+static int lancer_calcul(int i, int place)
+{
+	const vitrine *v = &vitrines[i];
+	const char *args[8] = { "" };
+	int k = 1;
+	if (v->jeu.cle)
+	{
+		args[k++] = "--jeu";
+		args[k++] = v->jeu.cle;
+	}
+	args[k++] = "--vitrine";
+	args[k++] = v->dossier;
+	if (v->roms[0])
+	{
+		args[k++] = "--roms";
+		args[k++] = v->roms;
+	}
+	args[k] = NULL;
+	return processus_lancer_a(place, args);
+}
+
+int vitrines_preparer(int (*progres)(int faites, int total, void *contexte), void *contexte)
+{
+	int place[VITRINES_MAX] = { 0 }, total = 0, faites = 0, arret = 0;
+	for (int i = 0; i < n_vitrines; i++)
+	{
+		vitrine *v = &vitrines[i];
+		if (v->bloc || v->echec || i == enfant || lire(v))
+			continue;
+		/* (toutes à la fois, une place par jeu : la place 0 reste aux aperçus) */
+		if (lancer_calcul(i, 1 + i) == 0)
+		{
+			place[i] = 1 + i;
+			total++;
+		}
+		else
+			v->echec = 1;
+	}
+	while (faites < total && !arret)
+	{
+		for (int i = 0; i < n_vitrines; i++)
+			if (place[i] && !processus_en_cours_a(place[i]))
+			{
+				/* (fini : son fichier est là, ou il a échoué et ne sera pas retenté) */
+				if (!lire(&vitrines[i]))
+					vitrines[i].echec = 1;
+				place[i] = 0;
+				faites++;
+			}
+		arret = progres ? progres(faites, total, contexte) : 0;
+		if (faites < total && !arret)
+			SDL_Delay(15);
+	}
+	/* (arrêté : les calculs en cours sont laissés, sans fichier ; vitrines_suivre les reprendra) */
+	for (int i = 0; i < n_vitrines; i++)
+		if (place[i])
+			processus_arreter_a(place[i]);
+	/* les scènes déjà lues : la première image du carrousel n'attend pas le disque */
+	int pretes = 0;
+	for (int i = 0; i < n_vitrines; i++)
+	{
+		vitrine *v = &vitrines[i];
+		if (v->bloc && v->e.demo_n && !v->scene)
+			lire_scene(v);
+		pretes += v->bloc != NULL;
+	}
+	return pretes;
+}
+
 int vitrines_suivre(void)
 {
 	/* (le carrousel est fermé : ses scènes n'occupent plus la mémoire) */
@@ -296,23 +367,7 @@ int vitrines_suivre(void)
 		reste = 1;
 		if (processus_en_cours())
 			return 1;
-		/* (sans chemin, l'enfant cherche les ROM lui-même ; il échoue s'il n'y en a pas, et n'est pas relancé) */
-		const char *args[8] = { "" };
-		int k = 1;
-		if (v->jeu.cle)
-		{
-			args[k++] = "--jeu";
-			args[k++] = v->jeu.cle;
-		}
-		args[k++] = "--vitrine";
-		args[k++] = v->dossier;
-		if (v->roms[0])
-		{
-			args[k++] = "--roms";
-			args[k++] = v->roms;
-		}
-		args[k] = NULL;
-		if (processus_lancer(args) == 0)
+		if (lancer_calcul(i, 0) == 0)
 			enfant = i;
 		else
 			v->echec = 1;
@@ -324,6 +379,12 @@ int vitrines_suivre(void)
 static vitrine *prete(int rang)
 {
 	return rang >= 0 && rang < n_vitrines && vitrines[rang].bloc ? &vitrines[rang] : NULL;
+}
+
+int vitrine_prete(int rang)
+{
+	const vitrine *v = prete(rang);
+	return v && v->e.demo_n;
 }
 
 uint32_t vitrine_accent(int rang)

@@ -1,0 +1,930 @@
+# symbols.txt de Hammerin' Harry : écrit par tools/importer_couverture.py. Ne pas modifier à la main : refaire l'import.
+# Format : tools/core/v30/analysis.py (load_symbols) ; SEGMENT:DÉCALAGE GENRE NOM.
+# Sources : aleatoire.txt, demo.txt, deux_joueurs.txt, mode_test.txt, niveaux.txt, partie.txt, retourne.txt (m72ref --couverture ; empreinte 00f6521c4256).
+# Il n'existe pas de décompilation de Hammerin' Harry : les noms sont ceux des vecteurs, les autres disent l'adresse.
+
+# 823 cibles de sauts et d'appels calculés pris dans les scénarios
+0000:010E func cible_0010E
+0000:0114 func cible_00114
+0000:0146 func cible_00146
+0000:01DF func cible_001DF
+0000:0303 func cible_00303
+0000:062C func cible_0062C
+0000:0669 func cible_00669
+0000:067C func cible_0067C
+0000:0683 func cible_00683
+0000:0688 func cible_00688
+0000:069C func cible_0069C
+0000:082E func cible_0082E
+0000:0841 func cible_00841
+0000:1740 func cible_01740
+0000:17CE func cible_017CE
+0000:17E4 func cible_017E4
+0000:1981 func cible_01981
+0000:198C func cible_0198C
+0000:1A3B func cible_01A3B
+0000:1A46 func cible_01A46
+0000:1AC8 func cible_01AC8
+0000:1AD3 func cible_01AD3
+0000:1AFD func cible_01AFD
+0000:1BC0 func cible_01BC0
+0000:1C66 func cible_01C66
+0000:1CA9 func cible_01CA9
+0000:1CDA func cible_01CDA
+0000:1CDD func cible_01CDD
+0000:1CF8 func cible_01CF8
+0000:1D08 func cible_01D08
+0000:1DC1 func cible_01DC1
+0000:1DD8 func cible_01DD8
+0000:1DF5 func cible_01DF5
+0000:1E4B func cible_01E4B
+0000:1E5A func cible_01E5A
+0000:1E79 func cible_01E79
+0000:1E8F func cible_01E8F
+0000:1EED func cible_01EED
+0000:1F0A func cible_01F0A
+0000:1F0B func cible_01F0B
+0000:1F26 func cible_01F26
+0000:1F99 func cible_01F99
+0000:1FA9 func cible_01FA9
+0000:1FAA func cible_01FAA
+0000:1FC2 func cible_01FC2
+0000:2040 func cible_02040
+0000:2041 func cible_02041
+0000:2052 func cible_02052
+0000:2072 func cible_02072
+0000:208F func cible_0208F
+0000:2099 func cible_02099
+0000:20CC func cible_020CC
+0000:20D6 func cible_020D6
+0000:20E4 func cible_020E4
+0000:2183 func cible_02183
+0000:2222 func cible_02222
+0000:2235 func cible_02235
+0000:2248 func cible_02248
+0000:2260 func cible_02260
+0000:22AF func cible_022AF
+0000:22C0 func cible_022C0
+0000:23F6 func cible_023F6
+0000:243D func cible_0243D
+0000:2455 func cible_02455
+0000:246B func cible_0246B
+0000:247D func cible_0247D
+0000:2493 func cible_02493
+0000:24A6 func cible_024A6
+0000:24E9 func cible_024E9
+0000:2F11 func cible_02F11
+0000:2F1F func cible_02F1F
+0000:2F3B func cible_02F3B
+0000:33D1 func cible_033D1
+0000:34D6 func cible_034D6
+0000:351D func cible_0351D
+0000:3527 func cible_03527
+0000:3685 func cible_03685
+0000:3690 func cible_03690
+0000:3731 func cible_03731
+0000:3732 func cible_03732
+0000:3748 func cible_03748
+0000:3765 func cible_03765
+0000:377A func cible_0377A
+0000:37DF func cible_037DF
+0000:3848 func cible_03848
+0000:38CE func cible_038CE
+0000:3933 func cible_03933
+0000:3953 func cible_03953
+0000:39A1 func cible_039A1
+0000:3A16 func cible_03A16
+0000:3A1F func cible_03A1F
+0000:3A48 func cible_03A48
+0000:3A61 func cible_03A61
+0000:3A87 func cible_03A87
+0000:3AE6 func cible_03AE6
+0000:3B2E func cible_03B2E
+0000:3B61 func cible_03B61
+0000:3B95 func cible_03B95
+0000:3BC9 func cible_03BC9
+0000:3BDB func cible_03BDB
+0000:3BF7 func cible_03BF7
+0000:3C41 func cible_03C41
+0000:3C5E func cible_03C5E
+0000:3CB1 func cible_03CB1
+0000:3CC7 func cible_03CC7
+0000:3D0A func cible_03D0A
+0000:3D26 func cible_03D26
+0000:3D38 func cible_03D38
+0000:3D63 func cible_03D63
+0000:3DA4 func cible_03DA4
+0000:3DCB func cible_03DCB
+0000:400A func cible_0400A
+0000:4035 func cible_04035
+0000:407C func cible_0407C
+0000:408B func cible_0408B
+0000:409A func cible_0409A
+0000:40A8 func cible_040A8
+0000:4116 func cible_04116
+0000:4118 func cible_04118
+0000:4154 func cible_04154
+0000:4156 func cible_04156
+0000:41B2 func cible_041B2
+0000:41D1 func cible_041D1
+0000:4291 func cible_04291
+0000:4311 func cible_04311
+0000:4335 func cible_04335
+0000:435C func cible_0435C
+0000:438D func cible_0438D
+0000:43AE func cible_043AE
+0000:43B9 func cible_043B9
+0000:43DA func cible_043DA
+0000:43EE func cible_043EE
+0000:4417 func cible_04417
+0000:441A func cible_0441A
+0000:4455 func cible_04455
+0000:4477 func cible_04477
+0000:447D func cible_0447D
+0000:4483 func cible_04483
+0000:448E func cible_0448E
+0000:44E0 func cible_044E0
+0000:4541 func cible_04541
+0000:4560 func cible_04560
+0000:456B func cible_0456B
+0000:45A9 func cible_045A9
+0000:46F2 func cible_046F2
+0000:4731 func cible_04731
+0000:473C func cible_0473C
+0000:4747 func cible_04747
+0000:476B func cible_0476B
+0000:479B func cible_0479B
+0000:4825 func cible_04825
+0000:4880 func cible_04880
+0000:48C4 func cible_048C4
+0000:48DD func cible_048DD
+0000:48ED func cible_048ED
+0000:491D func cible_0491D
+0000:4936 func cible_04936
+0000:4968 func cible_04968
+0000:49FC func cible_049FC
+0000:4A13 func cible_04A13
+0000:4A20 func cible_04A20
+0000:4A2F func cible_04A2F
+0000:4A3B func cible_04A3B
+0000:4A40 func cible_04A40
+0000:4AB2 func cible_04AB2
+0000:4AD2 func cible_04AD2
+0000:4B0C func cible_04B0C
+0000:4B1A func cible_04B1A
+0000:4B81 func cible_04B81
+0000:4B9E func cible_04B9E
+0000:4BCB func cible_04BCB
+0000:4C21 func cible_04C21
+0000:4CD6 func cible_04CD6
+0000:4D07 func cible_04D07
+0000:4D0C func cible_04D0C
+0000:4D44 func cible_04D44
+0000:4DB0 func cible_04DB0
+0000:4DC1 func cible_04DC1
+0000:4DFA func cible_04DFA
+0000:4E0C func cible_04E0C
+0000:4E31 func cible_04E31
+0000:4E53 func cible_04E53
+0000:4EBB func cible_04EBB
+0000:4EC9 func cible_04EC9
+0000:4ED8 func cible_04ED8
+0000:4EE2 func cible_04EE2
+0000:4F15 func cible_04F15
+0000:4F1F func cible_04F1F
+0000:4F43 func cible_04F43
+0000:4FC5 func cible_04FC5
+0000:5012 func cible_05012
+0000:505E func cible_0505E
+0000:509C func cible_0509C
+0000:50D8 func cible_050D8
+0000:5104 func cible_05104
+0000:510C func cible_0510C
+0000:511C func cible_0511C
+0000:512C func cible_0512C
+0000:52BD func cible_052BD
+0000:52CB func cible_052CB
+0000:52F0 func cible_052F0
+0000:53CE func cible_053CE
+0000:53DB func cible_053DB
+0000:53F3 func cible_053F3
+0000:5400 func cible_05400
+0000:54D3 func cible_054D3
+0000:556E func cible_0556E
+0000:557F func cible_0557F
+0000:5589 func cible_05589
+0000:558A func cible_0558A
+0000:5591 func cible_05591
+0000:55AB func cible_055AB
+0000:55C4 func cible_055C4
+0000:561F func cible_0561F
+0000:5634 func cible_05634
+0000:5686 func cible_05686
+0000:5692 func cible_05692
+0000:56B0 func cible_056B0
+0000:56C0 func cible_056C0
+0000:56CF func cible_056CF
+0000:56E3 func cible_056E3
+0000:5725 func cible_05725
+0000:5731 func cible_05731
+0000:573D func cible_0573D
+0000:5751 func cible_05751
+0000:5754 func cible_05754
+0000:575D func cible_0575D
+0000:5779 func cible_05779
+0000:5809 func cible_05809
+0000:580C func cible_0580C
+0000:582B func cible_0582B
+0000:5837 func cible_05837
+0000:586E func cible_0586E
+0000:5871 func cible_05871
+0000:5997 func cible_05997
+0000:5A13 func cible_05A13
+0000:5A1E func cible_05A1E
+0000:5A5A func cible_05A5A
+0000:5A97 func cible_05A97
+0000:5A9D func cible_05A9D
+0000:5AA6 func cible_05AA6
+0000:5ADA func cible_05ADA
+0000:5AE5 func cible_05AE5
+0000:5B36 func cible_05B36
+0000:5B45 func cible_05B45
+0000:5BB0 func cible_05BB0
+0000:5BB1 func cible_05BB1
+0000:5CD7 func cible_05CD7
+0000:5CEA func cible_05CEA
+0000:5D12 func cible_05D12
+0000:5D3C func cible_05D3C
+0000:5DBF func cible_05DBF
+0000:5E30 func cible_05E30
+0000:5E96 func cible_05E96
+0000:5EE4 func cible_05EE4
+0000:5F15 func cible_05F15
+0000:5F5E func cible_05F5E
+0000:64C4 func cible_064C4
+0000:6592 func cible_06592
+0000:6603 func cible_06603
+0000:667B func cible_0667B
+0000:668D func cible_0668D
+0000:66FE func cible_066FE
+0000:6743 func cible_06743
+0000:677D func cible_0677D
+0000:67D1 func cible_067D1
+0000:6801 func cible_06801
+0000:6832 func cible_06832
+0000:687D func cible_0687D
+0000:6912 func cible_06912
+0000:6984 func cible_06984
+0000:69AC func cible_069AC
+0000:69EF func cible_069EF
+0000:69F9 func cible_069F9
+0000:6A10 func cible_06A10
+0000:6A4E func cible_06A4E
+0000:6A6F func cible_06A6F
+0000:6A8E func cible_06A8E
+0000:6AA3 func cible_06AA3
+0000:6AF3 func cible_06AF3
+0000:6B0A func cible_06B0A
+0000:6B12 func cible_06B12
+0000:6B39 func cible_06B39
+0000:6B50 func cible_06B50
+0000:6B58 func cible_06B58
+0000:6B83 func cible_06B83
+0000:6B96 func cible_06B96
+0000:6C01 func cible_06C01
+0000:6C9B func cible_06C9B
+0000:6CC4 func cible_06CC4
+0000:6CFF func cible_06CFF
+0000:6D0A func cible_06D0A
+0000:6D14 func cible_06D14
+0000:6D2B func cible_06D2B
+0000:6D62 func cible_06D62
+0000:6DB7 func cible_06DB7
+0000:6DEF func cible_06DEF
+0000:6E0C func cible_06E0C
+0000:6E3C func cible_06E3C
+0000:6E5A func cible_06E5A
+0000:6EA6 func cible_06EA6
+0000:6F01 func cible_06F01
+0000:6F22 func cible_06F22
+0000:6F6D func cible_06F6D
+0000:6F8B func cible_06F8B
+0000:6F98 func cible_06F98
+0000:6FBC func cible_06FBC
+0000:7005 func cible_07005
+0000:7051 func cible_07051
+0000:706F func cible_0706F
+0000:7099 func cible_07099
+0000:70DA func cible_070DA
+0000:713F func cible_0713F
+0000:7179 func cible_07179
+0000:7185 func cible_07185
+0000:7191 func cible_07191
+0000:719C func cible_0719C
+0000:71A7 func cible_071A7
+0000:71CA func cible_071CA
+0000:71D8 func cible_071D8
+0000:7211 func cible_07211
+0000:7254 func cible_07254
+0000:726F func cible_0726F
+0000:729F func cible_0729F
+0000:72B6 func cible_072B6
+0000:72D5 func cible_072D5
+0000:72FC func cible_072FC
+0000:7358 func cible_07358
+0000:735E func cible_0735E
+0000:73E7 func cible_073E7
+0000:73EF func cible_073EF
+0000:73F7 func cible_073F7
+0000:7486 func cible_07486
+0000:74C8 func cible_074C8
+0000:75D7 func cible_075D7
+0000:75F1 func cible_075F1
+0000:761A func cible_0761A
+0000:7644 func cible_07644
+0000:766A func cible_0766A
+0000:76AA func cible_076AA
+0000:770D func cible_0770D
+0000:77A6 func cible_077A6
+0000:783C func cible_0783C
+0000:7841 func cible_07841
+0000:7892 func cible_07892
+0000:78B8 func cible_078B8
+0000:78E6 func cible_078E6
+0000:793A func cible_0793A
+0000:794C func cible_0794C
+0000:7956 func cible_07956
+0000:79B7 func cible_079B7
+0000:79D7 func cible_079D7
+0000:7A30 func cible_07A30
+0000:7A57 func cible_07A57
+0000:7A7F func cible_07A7F
+0000:7A90 func cible_07A90
+0000:7AA2 func cible_07AA2
+0000:7B54 func cible_07B54
+0000:7B7D func cible_07B7D
+0000:7BE7 func cible_07BE7
+0000:7C01 func cible_07C01
+0000:7C2D func cible_07C2D
+0000:7C4D func cible_07C4D
+0000:7C6C func cible_07C6C
+0000:7C87 func cible_07C87
+0000:7CD7 func cible_07CD7
+0000:7D3F func cible_07D3F
+0000:7DEE func cible_07DEE
+0000:7EA8 func cible_07EA8
+0000:7EDF func cible_07EDF
+0000:8251 func cible_08251
+0000:825C func cible_0825C
+0000:82B1 func cible_082B1
+0000:82E3 func cible_082E3
+0000:8316 func cible_08316
+0000:8345 func cible_08345
+0000:8388 func cible_08388
+0000:83C7 func cible_083C7
+0000:8427 func cible_08427
+0000:8473 func cible_08473
+0000:847E func cible_0847E
+0000:8483 func cible_08483
+0000:84A7 func cible_084A7
+0000:84FD func cible_084FD
+0000:854F func cible_0854F
+0000:8565 func cible_08565
+0000:856E func cible_0856E
+0000:8594 func cible_08594
+0000:8625 func cible_08625
+0000:8661 func cible_08661
+0000:86CE func cible_086CE
+0000:8722 func cible_08722
+0000:87E5 func cible_087E5
+0000:886B func cible_0886B
+0000:8874 func cible_08874
+0000:8895 func cible_08895
+0000:88FC func cible_088FC
+0000:8914 func cible_08914
+0000:8932 func cible_08932
+0000:893D func cible_0893D
+0000:894B func cible_0894B
+0000:898A func cible_0898A
+0000:89F5 func cible_089F5
+0000:8A5D func cible_08A5D
+0000:8B59 func cible_08B59
+0000:8BD7 func cible_08BD7
+0000:8BEC func cible_08BEC
+0000:8BF7 func cible_08BF7
+0000:8C78 func cible_08C78
+0000:8CBF func cible_08CBF
+0000:8CCA func cible_08CCA
+0000:8CD0 func cible_08CD0
+0000:8D08 func cible_08D08
+0000:8D46 func cible_08D46
+0000:8D5A func cible_08D5A
+0000:8DBF func cible_08DBF
+0000:8DE9 func cible_08DE9
+0000:8E10 func cible_08E10
+0000:8EE6 func cible_08EE6
+0000:904B func cible_0904B
+0000:915B func cible_0915B
+0000:91C9 func cible_091C9
+0000:91E8 func cible_091E8
+0000:920D func cible_0920D
+0000:936A func cible_0936A
+0000:93A8 func cible_093A8
+0000:93CC func cible_093CC
+0000:943F func cible_0943F
+0000:9464 func cible_09464
+0000:95FA func cible_095FA
+0000:963A func cible_0963A
+0000:9654 func cible_09654
+0000:9675 func cible_09675
+0000:96FF func cible_096FF
+0000:970F func cible_0970F
+0000:97EF func cible_097EF
+0000:97F9 func cible_097F9
+0000:97FE func cible_097FE
+0000:9890 func cible_09890
+0000:98BA func cible_098BA
+0000:98FA func cible_098FA
+0000:992D func cible_0992D
+0000:9974 func cible_09974
+0000:997C func cible_0997C
+0000:99B6 func cible_099B6
+0000:99FA func cible_099FA
+0000:9B94 func cible_09B94
+0000:9C9B func cible_09C9B
+0000:9CD8 func cible_09CD8
+0000:9D7C func cible_09D7C
+0000:9E13 func cible_09E13
+0000:9E3D func cible_09E3D
+0000:9EA0 func cible_09EA0
+0000:9F23 func cible_09F23
+0000:9F4C func cible_09F4C
+0000:9F6A func cible_09F6A
+0000:9F84 func cible_09F84
+0000:9FD4 func cible_09FD4
+0000:A0BD func cible_0A0BD
+0000:A13B func cible_0A13B
+0000:A164 func cible_0A164
+0000:A17E func cible_0A17E
+0000:A1F4 func cible_0A1F4
+0000:A212 func cible_0A212
+0000:A2F0 func cible_0A2F0
+0000:A313 func cible_0A313
+0000:A330 func cible_0A330
+0000:A339 func cible_0A339
+0000:A38C func cible_0A38C
+0000:A425 func cible_0A425
+0000:A493 func cible_0A493
+0000:A4EC func cible_0A4EC
+0000:A5AD func cible_0A5AD
+0000:A5F4 func cible_0A5F4
+0000:A632 func cible_0A632
+0000:A68E func cible_0A68E
+0000:A69A func cible_0A69A
+0000:A6C8 func cible_0A6C8
+0000:A6DE func cible_0A6DE
+0000:A6ED func cible_0A6ED
+0000:A722 func cible_0A722
+0000:A78B func cible_0A78B
+0000:A78F func cible_0A78F
+0000:A7A0 func cible_0A7A0
+0000:A85E func cible_0A85E
+0000:A893 func cible_0A893
+0000:A8CB func cible_0A8CB
+0000:A983 func cible_0A983
+0000:A993 func cible_0A993
+0000:A9C0 func cible_0A9C0
+0000:AAC1 func cible_0AAC1
+0000:AB2B func cible_0AB2B
+0000:ABD0 func cible_0ABD0
+0000:ABF7 func cible_0ABF7
+0000:AC60 func cible_0AC60
+0000:AC6C func cible_0AC6C
+0000:AD17 func cible_0AD17
+0000:AD78 func cible_0AD78
+0000:AD9E func cible_0AD9E
+0000:AE5E func cible_0AE5E
+0000:AE71 func cible_0AE71
+0000:AF03 func cible_0AF03
+0000:AF4B func cible_0AF4B
+0000:AF93 func cible_0AF93
+0000:AFCA func cible_0AFCA
+0000:B004 func cible_0B004
+0000:B032 func cible_0B032
+0000:B063 func cible_0B063
+0000:B16B func cible_0B16B
+0000:B1FB func cible_0B1FB
+0000:B246 func cible_0B246
+0000:B294 func cible_0B294
+0000:B2DC func cible_0B2DC
+0000:B337 func cible_0B337
+0000:B361 func cible_0B361
+0000:B429 func cible_0B429
+0000:B44F func cible_0B44F
+0000:B512 func cible_0B512
+0000:B51C func cible_0B51C
+0000:B584 func cible_0B584
+0000:B5A0 func cible_0B5A0
+0000:B5AA func cible_0B5AA
+0000:B5B8 func cible_0B5B8
+0000:B5D3 func cible_0B5D3
+0000:B5E8 func cible_0B5E8
+0000:B60B func cible_0B60B
+0000:B647 func cible_0B647
+0000:B67B func cible_0B67B
+0000:B683 func cible_0B683
+0000:B688 func cible_0B688
+0000:B691 func cible_0B691
+0000:B69C func cible_0B69C
+0000:B74C func cible_0B74C
+0000:B756 func cible_0B756
+0000:B760 func cible_0B760
+0000:B773 func cible_0B773
+0000:B7CC func cible_0B7CC
+0000:B814 func cible_0B814
+0000:B819 func cible_0B819
+0000:B855 func cible_0B855
+0000:B8E0 func cible_0B8E0
+0000:B8E9 func cible_0B8E9
+0000:B907 func cible_0B907
+0000:B933 func cible_0B933
+0000:B93C func cible_0B93C
+0000:B959 func cible_0B959
+0000:B981 func cible_0B981
+0000:B99D func cible_0B99D
+0000:B9CA func cible_0B9CA
+0000:B9E0 func cible_0B9E0
+0000:B9F5 func cible_0B9F5
+0000:BA2F func cible_0BA2F
+0000:BA4C func cible_0BA4C
+0000:BA8C func cible_0BA8C
+0000:BA91 func cible_0BA91
+0000:BAF2 func cible_0BAF2
+0000:BB23 func cible_0BB23
+0000:BB6E func cible_0BB6E
+0000:BB80 func cible_0BB80
+0000:BBD1 func cible_0BBD1
+0000:BC23 func cible_0BC23
+0000:BC2C func cible_0BC2C
+0000:BC77 func cible_0BC77
+0000:BC78 func cible_0BC78
+0000:BCAA func cible_0BCAA
+0000:BD2A func cible_0BD2A
+0000:BD36 func cible_0BD36
+0000:BD6B func cible_0BD6B
+0000:BD6E func cible_0BD6E
+0000:BD8C func cible_0BD8C
+0000:BD94 func cible_0BD94
+0000:BDB8 func cible_0BDB8
+0000:BE35 func cible_0BE35
+0000:BE47 func cible_0BE47
+0000:BE60 func cible_0BE60
+0000:BEB7 func cible_0BEB7
+0000:BECD func cible_0BECD
+0000:BED8 func cible_0BED8
+0000:BEDE func cible_0BEDE
+0000:BEFB func cible_0BEFB
+0000:C0E2 func cible_0C0E2
+0000:C16F func cible_0C16F
+0000:C188 func cible_0C188
+0000:C1A8 func cible_0C1A8
+0000:C1E3 func cible_0C1E3
+0000:C25E func cible_0C25E
+0000:C27A func cible_0C27A
+0000:C2E3 func cible_0C2E3
+0000:C360 func cible_0C360
+0000:C3AF func cible_0C3AF
+0000:C448 func cible_0C448
+0000:C488 func cible_0C488
+0000:C4C1 func cible_0C4C1
+0000:C507 func cible_0C507
+0000:C555 func cible_0C555
+0000:C564 func cible_0C564
+0000:C5B2 func cible_0C5B2
+0000:C622 func cible_0C622
+0000:C640 func cible_0C640
+0000:C646 func cible_0C646
+0000:C651 func cible_0C651
+0000:C657 func cible_0C657
+0000:C674 func cible_0C674
+0000:C689 func cible_0C689
+0000:C6E4 func cible_0C6E4
+0000:C701 func cible_0C701
+0000:C716 func cible_0C716
+0000:C746 func cible_0C746
+0000:C74C func cible_0C74C
+0000:C795 func cible_0C795
+0000:C7DB func cible_0C7DB
+0000:C827 func cible_0C827
+0000:C86C func cible_0C86C
+0000:C8C5 func cible_0C8C5
+0000:C9FA func cible_0C9FA
+0000:CA62 func cible_0CA62
+0000:CE47 func cible_0CE47
+0000:D093 func cible_0D093
+0000:D15E func cible_0D15E
+0000:D188 func cible_0D188
+0000:D228 func cible_0D228
+0000:D247 func cible_0D247
+0000:D27C func cible_0D27C
+0000:D2FC func cible_0D2FC
+0000:D37D func cible_0D37D
+0000:D3C3 func cible_0D3C3
+0000:D471 func cible_0D471
+0000:D4DA func cible_0D4DA
+0000:D56F func cible_0D56F
+0000:D580 func cible_0D580
+0000:D5A9 func cible_0D5A9
+0000:D5CC func cible_0D5CC
+0000:D89C func cible_0D89C
+0000:D8D2 func cible_0D8D2
+0000:D952 func cible_0D952
+0000:D9A2 func cible_0D9A2
+0000:D9C9 func cible_0D9C9
+0000:DB0A func cible_0DB0A
+0000:DB4A func cible_0DB4A
+0000:DBAF func cible_0DBAF
+0000:DBC9 func cible_0DBC9
+0000:DBDD func cible_0DBDD
+0000:DC45 func cible_0DC45
+0000:DC72 func cible_0DC72
+0000:DD28 func cible_0DD28
+0000:DE25 func cible_0DE25
+0000:DE5C func cible_0DE5C
+0000:DE86 func cible_0DE86
+0000:DEB9 func cible_0DEB9
+0000:DED6 func cible_0DED6
+0000:DF13 func cible_0DF13
+0000:DF61 func cible_0DF61
+0000:DF7C func cible_0DF7C
+0000:DF8B func cible_0DF8B
+0000:E6C6 func cible_0E6C6
+0000:E6F3 func cible_0E6F3
+0000:E77B func cible_0E77B
+0000:E7A5 func cible_0E7A5
+0000:E7BF func cible_0E7BF
+0000:E88E func cible_0E88E
+0000:E922 func cible_0E922
+0000:E96E func cible_0E96E
+0000:E997 func cible_0E997
+0000:EA01 func cible_0EA01
+0000:EA86 func cible_0EA86
+0000:EAE3 func cible_0EAE3
+0000:EB5C func cible_0EB5C
+0000:EB8E func cible_0EB8E
+0000:EB9F func cible_0EB9F
+0000:EBA0 func cible_0EBA0
+0000:EBC9 func cible_0EBC9
+0000:EBE2 func cible_0EBE2
+0000:EBE3 func cible_0EBE3
+0000:EC65 func cible_0EC65
+0000:ECB0 func cible_0ECB0
+0000:ECB1 func cible_0ECB1
+0000:ECDA func cible_0ECDA
+0000:EDAD func cible_0EDAD
+0000:EDDA func cible_0EDDA
+0000:EDEC func cible_0EDEC
+0000:EE0F func cible_0EE0F
+0000:EE1D func cible_0EE1D
+0000:EE3A func cible_0EE3A
+0000:F032 func cible_0F032
+0000:F06E func cible_0F06E
+0000:F0C7 func cible_0F0C7
+0000:F0D1 func cible_0F0D1
+0000:F0E4 func cible_0F0E4
+0000:F133 func cible_0F133
+0000:F134 func cible_0F134
+0000:F13F func cible_0F13F
+0000:F155 func cible_0F155
+0000:F176 func cible_0F176
+0000:F18A func cible_0F18A
+0000:F19A func cible_0F19A
+0000:F1B1 func cible_0F1B1
+0000:F1CC func cible_0F1CC
+0000:F1D6 func cible_0F1D6
+0000:F1E8 func cible_0F1E8
+0000:F1FE func cible_0F1FE
+0000:F220 func cible_0F220
+0000:F232 func cible_0F232
+0000:F279 func cible_0F279
+0000:F2A4 func cible_0F2A4
+0000:F2A5 func cible_0F2A5
+0000:F2A6 func cible_0F2A6
+0000:F2D5 func cible_0F2D5
+0000:F2DB func cible_0F2DB
+0000:F301 func cible_0F301
+0000:F33A func cible_0F33A
+0000:F351 func cible_0F351
+0000:F386 func cible_0F386
+0000:F45C func cible_0F45C
+0000:F47A func cible_0F47A
+0000:F48E func cible_0F48E
+0000:F4E9 func cible_0F4E9
+0000:F50F func cible_0F50F
+0000:F516 func cible_0F516
+0000:F543 func cible_0F543
+0000:F56E func cible_0F56E
+0000:F598 func cible_0F598
+0000:F5A8 func cible_0F5A8
+0000:F63F func cible_0F63F
+0000:F645 func cible_0F645
+0000:F655 func cible_0F655
+0000:F6D0 func cible_0F6D0
+0000:F6F7 func cible_0F6F7
+0000:F703 func cible_0F703
+0000:F709 func cible_0F709
+0000:F70F func cible_0F70F
+0000:F715 func cible_0F715
+0000:F71B func cible_0F71B
+0000:F721 func cible_0F721
+0000:F758 func cible_0F758
+0000:F764 func cible_0F764
+0000:F76A func cible_0F76A
+0000:F78A func cible_0F78A
+0000:F790 func cible_0F790
+0000:F796 func cible_0F796
+0000:F79C func cible_0F79C
+0000:F7A5 func cible_0F7A5
+0000:F7B8 func cible_0F7B8
+0000:F7BE func cible_0F7BE
+0000:F7C4 func cible_0F7C4
+0000:F7CA func cible_0F7CA
+0000:F7D0 func cible_0F7D0
+0000:F7DB func cible_0F7DB
+0000:F82B func cible_0F82B
+0000:F845 func cible_0F845
+0000:F851 func cible_0F851
+0000:F85D func cible_0F85D
+0000:F866 func cible_0F866
+0000:F8C7 func cible_0F8C7
+0000:F8E5 func cible_0F8E5
+0000:F902 func cible_0F902
+0000:F92D func cible_0F92D
+0000:F931 func cible_0F931
+0000:F983 func cible_0F983
+0000:F9D9 func cible_0F9D9
+0000:F9E3 func cible_0F9E3
+0000:F9EC func cible_0F9EC
+0000:F9F2 func cible_0F9F2
+0000:FA01 func cible_0FA01
+0000:FA02 func cible_0FA02
+0000:FA08 func cible_0FA08
+0000:FA18 func cible_0FA18
+0000:FA20 func cible_0FA20
+0000:FA2B func cible_0FA2B
+0000:FA2C func cible_0FA2C
+0000:FA43 func cible_0FA43
+0000:FA70 func cible_0FA70
+0000:FA76 func cible_0FA76
+0000:FAE1 func cible_0FAE1
+0000:FAF8 func cible_0FAF8
+0000:FB01 func cible_0FB01
+0000:FB0C func cible_0FB0C
+0000:FB1B func cible_0FB1B
+0000:FB2D func cible_0FB2D
+0000:FB3D func cible_0FB3D
+0000:FB3E func cible_0FB3E
+0000:FB52 func cible_0FB52
+0000:FB6A func cible_0FB6A
+0000:FB78 func cible_0FB78
+0000:FB79 func cible_0FB79
+0000:FB91 func cible_0FB91
+0000:FBB2 func cible_0FBB2
+0000:FBB9 func cible_0FBB9
+0000:FBD1 func cible_0FBD1
+0000:FBE7 func cible_0FBE7
+0000:FC0D func cible_0FC0D
+0000:FC57 func cible_0FC57
+0000:FC77 func cible_0FC77
+0000:FC84 func cible_0FC84
+0000:FCA4 func cible_0FCA4
+0000:FCC6 func cible_0FCC6
+0000:FCE3 func cible_0FCE3
+0000:FCF0 func cible_0FCF0
+0000:FD16 func cible_0FD16
+0000:FD55 func cible_0FD55
+0000:FDA6 func cible_0FDA6
+0000:FDCF func cible_0FDCF
+0000:FDD5 func cible_0FDD5
+0000:FE03 func cible_0FE03
+0000:FE13 func cible_0FE13
+0000:FE28 func cible_0FE28
+1000:1552 func cible_11552
+1000:1555 func cible_11555
+1000:1882 func cible_11882
+1000:18AE func cible_118AE
+1000:18B4 func cible_118B4
+1000:18BA func cible_118BA
+1000:18C0 func cible_118C0
+1000:1ACD func cible_11ACD
+1000:2E33 func cible_12E33
+1000:2E6E func cible_12E6E
+1000:2E90 func cible_12E90
+1000:2E96 func cible_12E96
+1000:2ECA func cible_12ECA
+1000:2F71 func cible_12F71
+1000:302E func cible_1302E
+1000:374F func cible_1374F
+1000:3787 func cible_13787
+1000:3936 func cible_13936
+
+# les gestionnaires des vecteurs et le RESET (racines de l'analyse par la ROM ; ici pour leur nom)
+0000:0040 func irq_raster
+0000:005E func irq_trame
+1000:0670 func irq_0b
+1000:067C func int_par_defaut
+FFFF:0000 func reset
+
+# ---- pointeurs de code trouvés dans la ROM (tools/chercher_pointeurs.py) ----
+# 91 racines (case 82, parametre 9), validées par décodage ; refaire : python3 -I tools/chercher_pointeurs.py --ajouter
+0000:0062 code pointeur_00062    # case 059C3
+0000:0370 code pointeur_00370    # case 0F89E
+0000:1180 code pointeur_01180    # case 0510C
+0000:17C8 code pointeur_017C8    # parametre 017B3 aw
+0000:18DD code pointeur_018DD    # case 018B1
+0000:18E8 code pointeur_018E8    # case 01889
+0000:1B68 code pointeur_01B68    # case 01CF0
+0000:20B4 code pointeur_020B4    # case 020AF
+0000:3904 code pointeur_03904    # case 038FD
+0000:39B9 code pointeur_039B9    # case 039AA
+0000:39F2 code pointeur_039F2    # case 039EB
+0000:43D3 code pointeur_043D3    # case 043C0
+0000:4824 code pointeur_04824    # case 047C4
+0000:4BFA code pointeur_04BFA    # case 04BF2
+0000:4C84 code pointeur_04C84    # case 04C55
+0000:4C93 code pointeur_04C93    # case 04C89
+0000:5478 code pointeur_05478    # case 05449
+0000:5480 code pointeur_05480    # case 05478
+0000:553B code pointeur_0553B    # case 05524
+0000:59AE code pointeur_059AE    # parametre 05453 aw
+0000:5F7C code pointeur_05F7C    # case 05BCA
+0000:5FA9 code pointeur_05FA9    # case 05FA3
+0000:6000 code pointeur_06000    # case 0F3A1
+0000:6039 code pointeur_06039    # parametre 0601C aw
+0000:6800 code pointeur_06800    # case 0B53C
+0000:694D code pointeur_0694D    # case 06924
+0000:6979 code pointeur_06979    # case 0696C
+0000:742D code pointeur_0742D    # case 07428
+0000:747B code pointeur_0747B    # case 07442
+0000:79DC code pointeur_079DC    # case 07A26
+0000:7A17 code pointeur_07A17    # case 079FD
+0000:7AE1 code pointeur_07AE1    # case 07ABD
+0000:7AEF code pointeur_07AEF    # case 07AE9
+0000:7B0B code pointeur_07B0B    # parametre 07ACF aw
+0000:7CF9 code pointeur_07CF9    # case 07CEE
+0000:83DD code pointeur_083DD    # case 083CF
+0000:83FA code pointeur_083FA    # parametre 080D7 aw
+0000:8761 code pointeur_08761    # case 08756
+0000:87A7 code pointeur_087A7    # case 08789
+0000:8809 code pointeur_08809    # case 087FA
+0000:884F code pointeur_0884F    # case 0883E
+0000:8AA3 code pointeur_08AA3    # case 08A9E
+0000:8B42 code pointeur_08B42    # case 08B31
+0000:8B81 code pointeur_08B81    # case 08B5F
+0000:8CA6 code pointeur_08CA6    # case 08C8D
+0000:9A5C code pointeur_09A5C    # case 09A3A
+0000:9A82 code pointeur_09A82    # case 09A63
+0000:9AD0 code pointeur_09AD0    # case 09AC5
+0000:9B19 code pointeur_09B19    # case 09B08
+0000:9B54 code pointeur_09B54    # case 09B32
+0000:9BA5 code pointeur_09BA5    # case 09B97
+0000:9FA0 code pointeur_09FA0    # case 09F9A
+0000:9FBE code pointeur_09FBE    # case 09FB4
+0000:9FFB code pointeur_09FFB    # case 09FCE
+0000:A405 code pointeur_0A405    # case 0A3FF
+0000:A78E code pointeur_0A78E    # case 0AC66
+0000:AA45 code pointeur_0AA45    # case 0AA3D
+0000:AA6C code pointeur_0AA6C    # case 0A962
+0000:AAF2 code pointeur_0AAF2    # case 0A931
+0000:AE51 code pointeur_0AE51    # case 0ADA5
+0000:AF40 code pointeur_0AF40    # case 0AF5F
+0000:B0C2 code pointeur_0B0C2    # case 0B0B7
+0000:B0FD code pointeur_0B0FD    # case 0B0E9
+0000:B38B code pointeur_0B38B    # case 0B369
+0000:B3F0 code pointeur_0B3F0    # case 0B3CC
+0000:B41A code pointeur_0B41A    # case 0B40F
+0000:BA9A code pointeur_0BA9A    # case 0BA75
+0000:C218 code pointeur_0C218    # case 0C212
+0000:C229 code pointeur_0C229    # case 0BE88
+0000:C52A code pointeur_0C52A    # case 0C51F
+0000:C541 code pointeur_0C541    # case 0C530
+0000:C5E3 code pointeur_0C5E3    # case 0C5DE
+0000:C8F6 code pointeur_0C8F6    # case 0C8D6
+0000:CDD4 code pointeur_0CDD4    # parametre 0CE1C aw
+0000:CE06 code pointeur_0CE06    # case 0CDFA
+0000:CFFB code pointeur_0CFFB    # case 0CCEA
+0000:DD0A code pointeur_0DD0A    # case 0DC92
+0000:E7EC code pointeur_0E7EC    # case 0E7DA
+0000:E7FE code pointeur_0E7FE    # case 0E7F4
+0000:E841 code pointeur_0E841    # case 0E827
+0000:E8F9 code pointeur_0E8F9    # case 0E8E5
+0000:E93A code pointeur_0E93A    # case 0E929
+0000:E94A code pointeur_0E94A    # parametre 0EA7A aw
+0000:E954 code pointeur_0E954    # case 0E94A
+0000:E963 code pointeur_0E963    # parametre 0EA64 aw
+0000:F0C6 code pointeur_0F0C6    # parametre 0F0AC aw
+0000:F3DA code pointeur_0F3DA    # case 0F3CB
+0000:F427 code pointeur_0F427    # case 0F3FB
+0000:F4C6 code pointeur_0F4C6    # case 0F4BD
+0000:F600 code pointeur_0F600    # case 05104
+0000:F700 code pointeur_0F700    # case 0BFD4

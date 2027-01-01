@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- New games: X Multiply (Japan, M72 hardware), Dragon Breed and Hammerin' Harry (World, M81 hardware), with training, achievements, statistics and a jukebox.
+- Battle Chopper and Legend of Hero Tonma: training, achievements, statistics and a jukebox.
+- Image Fight: the instant power-up can also give the pods.
+
 ## 1.0.1
 
 - Cabinet menu: one press moves one cabinet. Holding a direction no longer spins through the games, and a stick that bounces counts once.

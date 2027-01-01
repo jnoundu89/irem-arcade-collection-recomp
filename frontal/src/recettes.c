@@ -1,6 +1,6 @@
 /*
  * frontal : l'entraînement posé dans la mémoire du jeu (voir recettes.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/recettes.h"
 
@@ -16,7 +16,7 @@ static const frontal_fiche *fiche;
 static int n_departs = -1;
 static uint32_t distances[DEPARTS_MAX];
 static int niveaux[DEPARTS_MAX], rangs[DEPARTS_MAX];
-static uint32_t avant_partie, avant_en_jeu;
+static uint32_t avant_partie, avant_en_jeu, avant_suite;
 static int vu;                          /* les valeurs d'avant sont connues */
 static int partie_vue;                  /* une partie a commencé depuis la mise sous tension */
 static int partie_commence;             /* la partie a commencé à la dernière trame vue */
@@ -111,6 +111,23 @@ static int avec(const char *cle, int tenues)
 	return ecrit;
 }
 
+/* Les valeurs « suite » d'un choix, et ses copies */
+static void suites(const char *cle, int choix)
+{
+	for (int k = 0; k < fiche->entrainement.n_suites; k++)
+	{
+		const frontal_suite_fiche *u = &fiche->entrainement.suites[k];
+		if (!strcmp(u->cle, cle) && choix < u->n)
+			ecrire(u->adresse, u->taille, u->valeurs[choix]);
+	}
+	for (int k = 0; k < fiche->entrainement.n_copies; k++)
+	{
+		const frontal_copie_fiche *p = &fiche->entrainement.copies[k];
+		for (uint32_t i = 0; !strcmp(p->cle, cle) && i < p->octets; i++)
+			ecrire(p->adresse + i, 1, lire(p->source + p->pas * (uint32_t)choix + i, 1));
+	}
+}
+
 int recettes_partie_vue(void)
 {
 	return partie_vue;
@@ -156,8 +173,17 @@ int recettes_trame(const frontal_recettes_choix *c, uint32_t numero)
 			continue;
 		ecrire(ch->adresse, ch->taille, ch->valeurs[c->choix[i]]);
 		avec(ch->cle, 0);
+		if (!fiche->entrainement.suite_quand.present)
+			suites(ch->cle, c->choix[i]);
 		ecrit = 1;
 	}
+	if (fiche->entrainement.suite_quand.present && arrive(&fiche->entrainement.suite_quand, &avant_suite))
+		for (int i = 0; i < fiche->entrainement.n_choix; i++)
+			if (c->choix[i] >= 0 && c->choix[i] < fiche->entrainement.choix[i].n_valeurs)
+			{
+				suites(fiche->entrainement.choix[i].cle, c->choix[i]);
+				ecrit = 1;
+			}
 	/* les vies, tenues une fois la partie commencée (avant, le jeu n'en a pas encore) */
 	if (c->vies_infinies && fiche->entrainement.vies.present && partie_vue)
 		ecrit |= tenir(&fiche->entrainement.vies) | avec("vies", 1);
@@ -255,4 +281,27 @@ void recettes_nom_valeur(int choix, int i, char *texte, size_t taille)
 		snprintf(texte, taille, "%s", ch->noms[i][textes_langue_courante()]);
 	else
 		snprintf(texte, taille, "%u", (unsigned)ch->valeurs[i]);
+}
+
+/* ---- les écritures notées ---- */
+
+static FILE *note_journal;
+static const frontal_machine *note_machine;
+static const uint32_t *note_trame;
+
+static int ecrire_notee(void *c, uint32_t adresse, uint8_t valeur)
+{
+	fprintf(note_journal, "%u %05x %02x\n", *note_trame, adresse, valeur);
+	return note_machine->ecrire(c, adresse, valeur);
+}
+
+const frontal_machine *recettes_noter(const frontal_machine *m, FILE *journal, const uint32_t *trame)
+{
+	static frontal_machine notee;
+	note_journal = journal;
+	note_machine = m;
+	note_trame = trame;
+	notee = *m;
+	notee.ecrire = ecrire_notee;
+	return &notee;
 }

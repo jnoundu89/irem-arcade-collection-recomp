@@ -1,6 +1,6 @@
 /*
  * frontal : le lecteur du jukebox : ce qui joue, où il en est, la suite. La borne du jukebox (frontal.c) produit le son.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Une musique n'a pas de fichier : c'est le pilote de la borne qui la joue. Pour s'y déplacer, un éclaireur (un deuxième état de
  * la borne, en mémoire) la joue d'avance et en silence dans le temps libre de chaque trame, jusqu'au bout de sa boucle : il pose un

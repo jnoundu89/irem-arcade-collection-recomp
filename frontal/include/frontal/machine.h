@@ -1,6 +1,6 @@
 /*
  * frontal : l'interface machine, ce que la borne d'un jeu donne au frontal (FRONTAL.md, section 2).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Le frontal ne connaît aucune carte : chaque jeu remplit une frontal_machine avec ses dimensions, ses interrupteurs
  * DIP et ses fonctions. La borne tourne sur sa propre pile (coroutine.h, coeur.h) : sa fonction executer ne rend la
@@ -146,6 +146,15 @@ typedef struct frontal_machine {
 	int n_calques;
 	void (*sans_calques)(void *c, uint32_t bits);
 	int (*voix)(void *c, struct frontal_voix *v, int max);
+	/* (duel.h) L'empreinte de l'état de la borne au VBLANK : la même sur deux ordinateurs dans le même état, donc sans pointeur ni
+	 * nombre à virgule. sans_image(1) : les trames qui suivent ne dessinent pas, rien d'autre ne change (NULL : elles dessinent). */
+	uint64_t (*empreinte)(void *c);
+	void (*sans_image)(void *c, int oui);
+	/* (en_ligne.h) Ce qui a servi à construire ce jeu, sans rien de propre au système : deux joueurs en ligne doivent avoir la même
+	 * (NULL : pas de partie en ligne) */
+	const char *version;
+	/* La mémoire du jeu range l'octet fort en tête (68000) : les valeurs de la fiche à plusieurs octets se lisent et s'écrivent ainsi */
+	int grand_boutiste;
 } frontal_machine;
 
 typedef struct frontal_voix {

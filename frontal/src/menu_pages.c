@@ -1,11 +1,13 @@
 /*
  * frontal : la construction des pages du menu (voir menu_pages.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/menu_pages.h"
 
 #include "frontal/boss.h"
 #include "frontal/couleurs.h"
+#include "frontal/en_ligne.h"
+#include "frontal/salon.h"
 #include "frontal/entrees.h"
 #include "frontal/defis.h"
 #include "frontal/galerie.h"
@@ -123,6 +125,8 @@ static void accueil(const menu_contexte *c)
 		action(MID_PAGE, TM_ENTRAINEMENT, TM_AIDE_ENTRAINEMENT, MP_ENTRAINEMENT);
 	if (succes_present() || modes_present())
 		action(MID_PAGE, TM_BONUS, TM_AIDE_BONUS, MP_BONUS);
+	if (en_ligne_possible(c->machine))
+		action(MID_PAGE, TM_EN_LIGNE, TM_AIDE_EN_LIGNE, MP_LIGNE);
 	action(MID_PAGE, TM_OPTIONS, TM_AIDE_OPTIONS, MP_OPTIONS);
 	action(MID_PAGE, TM_QUITTER, TM_AIDE_QUITTER, MP_QUITTER);
 	/* la partie, d'après la fiche ; rien d'inventé */
@@ -711,6 +715,84 @@ static void page_bilan(void)
 	choix(MID_BILAN + i++, TM(TM_CONTINUES), t, TM_AIDE_BILAN);
 }
 
+/* La partie en ligne : héberger ou rejoindre, l'attente, puis la partie elle-même */
+static void page_ligne(const menu_contexte *c, const menu_navigation *n)
+{
+	const en_ligne_etape ou = en_ligne_ou();
+	char t[MENU_LIBELLE], adresses[2][EN_LIGNE_ADRESSE];
+	snprintf(vue->titre, sizeof(vue->titre), "%s", TM(TM_EN_LIGNE));
+	if (ou == EN_LIGNE_JOUE)
+	{
+		duel_bilan b;
+		en_ligne_bilan(&b);
+		action(MID_REPRENDRE, TM_REPRENDRE, TM_AIDE_LIGNE_REPRENDRE, -1);
+		action(MID_LIGNE_ARRETER, TM_LIGNE_QUITTER, TM_AIDE_LIGNE_QUITTER, -1);
+		if (b.ping_ms >= 0)
+		{
+			snprintf(t, sizeof(t), TM(TM_LIGNE_PING), b.ping_ms);
+			ajouter(ME_INFO, MID_RIEN, t);
+		}
+		return;
+	}
+	if (ou != EN_LIGNE_RIEN)
+	{
+		const char *code = en_ligne_code();
+		if (ou == EN_LIGNE_HEBERGE && en_ligne_par_salon())
+		{
+			/* (le code s'affiche en deux moitiés, plus facile à dicter ; la saisie ne prend que ses signes) */
+			if (code[0])
+				snprintf(t, sizeof(t), TM(TM_LIGNE_CODE_ICI), code, code + 3);
+			ajouter(ME_INFO, MID_RIEN, code[0] ? t : TM(TM_LIGNE_CREATION));
+			if (code[0])
+				ajouter(ME_INFO, MID_RIEN, TM(TM_ATTENTE_JOUEUR));
+			action(MID_LIGNE_ARRETER, TM_LIGNE_ARRETER, TM_AIDE_LIGNE_CODE_ICI, -1);
+			return;
+		}
+		ajouter(ME_INFO, MID_RIEN, TM(ou == EN_LIGNE_CHERCHE ? TM_APPEL : TM_ATTENTE_JOUEUR));
+		if (ou != EN_LIGNE_CHERCHE)
+		{
+			const int na = en_ligne_adresses(adresses);
+			for (int i = 0; i < na; i++)
+			{
+				/* (100.64.0.0/10 : les adresses de Tailscale) */
+				unsigned a = 0, b = 0;
+				const int ts = sscanf(adresses[i], "%u.%u", &a, &b) == 2 && a == 100 && b >= 64 && b < 128;
+				snprintf(t, sizeof(t), TM(ts ? TM_LIGNE_TAILSCALE : TM_LIGNE_CHEZ_VOUS), adresses[i]);
+				ajouter(ME_INFO, MID_RIEN, t);
+			}
+			if (!na)
+				ajouter(ME_INFO, MID_RIEN, TM(TM_LIGNE_AUCUNE_ADRESSE));
+		}
+		action(MID_LIGNE_ARRETER, TM_LIGNE_ARRETER, TM_AIDE_LIGNE_ARRETER, -1);
+		return;
+	}
+	char ecrit[MENU_VALEUR];
+	if (salon_service()[0])
+	{
+		action(MID_LIGNE_CREER, TM_LIGNE_CREER, TM_AIDE_LIGNE_CREER, -1);
+		if (n->saisie == 2)
+		{
+			snprintf(ecrit, sizeof(ecrit), "%s_", entrees_saisie_texte());
+			choix(MID_LIGNE_CODE, TM(TM_LIGNE_CODE), ecrit, entrees_a_la_manette() ? TM_AIDE_CODE_MANETTE : TM_AIDE_CODE_CLAVIER);
+		}
+		else
+			action(MID_LIGNE_CODE, TM_LIGNE_CODE, TM_AIDE_LIGNE_CODE, -1);
+	}
+	action(MID_LIGNE_HEBERGER, TM_HEBERGER, TM_AIDE_HEBERGER, -1);
+	const char *adresse = c->reglages->adresse_en_ligne;
+	if (n->saisie == 1)
+	{
+		snprintf(ecrit, sizeof(ecrit), "%s_", entrees_saisie_texte());
+		adresse = ecrit;
+	}
+	choix(MID_LIGNE_ADRESSE, TM(TM_ADRESSE), adresse[0] ? adresse : TM(TM_AUCUNE), n->saisie != 1 ? TM_AIDE_ADRESSE : entrees_a_la_manette() ? TM_AIDE_SAISIE_MANETTE : TM_AIDE_SAISIE);
+	action(MID_LIGNE_REJOINDRE, TM_REJOINDRE, TM_AIDE_REJOINDRE, -1);
+	snprintf(t, sizeof(t), "%d", c->reglages->delai_en_ligne);
+	choix(MID_LIGNE_DELAI, TM(TM_DELAI), t, TM_AIDE_DELAI);
+	if (en_ligne_raison() != EN_LIGNE_SANS_RAISON)
+		ajouter(ME_INFO, MID_RIEN, TM(TM_L_PORT + (int)en_ligne_raison() - 1));
+}
+
 static void question(int titre, int oui, int emplacement)
 {
 	snprintf(vue->titre, sizeof(vue->titre), "%s", TM(titre));
@@ -756,6 +838,7 @@ void menu_pages_construire(menu_vue *v, const menu_navigation *n, const menu_con
 	case MP_DEFIS: page_defis(n); break;
 	case MP_DEFI_FIN: page_defi_fin(); break;
 	case MP_BOSS: page_boss(); break;
+	case MP_LIGNE: page_ligne(c, n); break;
 	case MP_COLLECTION: page_collection(c); break;
 	case MP_LANCER_MODE: question(TM_Q_MODE, TM_OUI_MODE, -1); break;
 	case MP_PARTIR: question(TM_Q_PARTIR, TM_OUI_MODE, -1); break;

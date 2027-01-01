@@ -1,6 +1,6 @@
 /*
  * frontal : les images du jeu pour le menu (voir menu_images.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/menu_images.h"
 

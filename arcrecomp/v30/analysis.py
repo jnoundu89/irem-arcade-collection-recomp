@@ -1,5 +1,5 @@
-# license:BSD-3-Clause
-# copyright-holders:ArcRecomp
+# license:GPL-3.0
+# copyright-holders:Mudora
 """
 Nom :         analysis.py
 Description : analyse statique du programme d'un NEC V30 : les instructions qu'il exécute, trouvées sans trace depuis
@@ -7,7 +7,7 @@ Description : analyse statique du programme d'un NEC V30 : les instructions qu'i
 Version :     0.1.0
 Créé :        09-12-2026
 Modifié :     09-12-2026
-Auteur :      ArcRecomp
+Auteur :      Mudora
 
 Le profil du jeu (game_profile) donne CODE_ZONES (les zones de code, chacune avec son CS), RESET (PS:IP au RESET),
 VECTORS (le nombre de vecteurs de la table en 0x00000) et CODE_POINTER_CS. symbols.txt donne les racines.

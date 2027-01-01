@@ -1,7 +1,7 @@
 /*
  * frontal : le temps (lot F3) : la vitesse du jeu de 25 à 400 %, l'accéléré tant qu'un bouton est tenu, l'avance image
  * par image en pause, et le run-ahead (une ou deux images de latence en moins).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Rien ici ne touche à la borne elle-même : la vitesse ne change que le moment où les trames sont jouées et le pas du
  * rééchantillonnage du son (le son suit le jeu, hauteur comprise, comme une bande qu'on accélère) ; le run-ahead joue

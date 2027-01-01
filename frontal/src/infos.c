@@ -1,6 +1,6 @@
 /*
  * frontal : des valeurs de la partie, lues dans la mémoire du jeu d'après la fiche (voir infos.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/infos.h"
 
@@ -73,6 +73,12 @@ int infos_en_partie(void)
 	return fiche->infos.partie.n ? condition_partie() : 0;
 }
 
+/* Où est cette valeur : son adresse, plus le mot de son pointeur s'il y en a un */
+static uint32_t adresse_de(const frontal_info_fiche *f)
+{
+	return f->adresse + (f->pointeur ? lire_memoire(f->pointeur, 2) : 0);
+}
+
 int infos_lire(const char *cle, int64_t *valeur)
 {
 	*valeur = 0;
@@ -90,7 +96,7 @@ int infos_lire(const char *cle, int64_t *valeur)
 		const frontal_info_fiche *f = &fiche->infos.valeurs[i];
 		if (strcmp(cle, f->cle))
 			continue;
-		const uint32_t lu = lire_memoire(f->adresse, f->taille);
+		const uint32_t lu = lire_memoire(adresse_de(f), f->taille) & (f->masque ? f->masque : 0xFFFFFFFFu);
 		int64_t v = 0;
 		if (f->bcd)
 		{
@@ -114,9 +120,9 @@ int infos_ecrire(const char *cle, int64_t valeur)
 	for (int i = 0; fiche && machine && machine->ecrire && i < fiche->infos.n; i++)
 	{
 		const frontal_info_fiche *f = &fiche->infos.valeurs[i];
-		if (strcmp(f->cle, cle) || f->bcd)
+		if (strcmp(f->cle, cle) || f->bcd || f->masque)
 			continue;
-		fiche_ecrire(machine, f->adresse, f->taille, (uint32_t)(valeur + f->decalage));
+		fiche_ecrire(machine, adresse_de(f), f->taille, (uint32_t)(valeur + f->decalage));
 		return 1;
 	}
 	return 0;

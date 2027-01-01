@@ -1,7 +1,7 @@
 /*
  * frontal : la galerie à l'écran, à droite de la liste : la carte des niveaux, puis l'ennemi choisi (son sprite, ou sa scène) et sa
  * fiche (voir galerie.h). Les défis (defis.h) ont la même carte, avec leurs médailles.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/menu_dessin.h"
 

@@ -1,6 +1,6 @@
 /*
  * frontal : le lecteur du jukebox à l'écran, à droite de la liste : le morceau, son spectre, son profil et où il en est.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/menu_dessin.h"
 

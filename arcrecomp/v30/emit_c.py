@@ -1,5 +1,5 @@
 # license:BSD-3-Clause
-# copyright-holders:Sebastian Toyos, ArcRecomp
+# copyright-holders:Sebastian Toyos, Mudora
 """
 Nom :         emit_c.py
 Description : écrit en C les expressions et les instructions de l'IR du V30 (v30/lift.py), pour le programme
@@ -7,7 +7,7 @@ Description : écrit en C les expressions et les instructions de l'IR du V30 (v3
 Version :     0.1.0
 Créé :        09-12-2026
 Modifié :     09-12-2026
-Auteur :      ArcRecomp (sur le modèle de v60/emit_c.py de Sebastian Toyos)
+Auteur :      Mudora (sur le modèle de v60/emit_c.py de Sebastian Toyos)
 
 Chaque valeur de 32 bits au plus est portée par un uint32_t dont les bits au-dessus de sa largeur sont nuls (64 bits :
 uint64_t), comme dans v60/emit_c.py ; chaque opérateur coupe son résultat à sa largeur. Le sens de chaque opérateur

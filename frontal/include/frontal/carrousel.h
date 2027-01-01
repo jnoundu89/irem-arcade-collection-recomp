@@ -1,7 +1,7 @@
 /*
  * frontal : le choix du jeu d'une collection, en carrousel : une borne d'arcade en pixel art par jeu (borne.h), son logo en fronton, une
  * scène de sa démonstration à l'écran, la même floue derrière.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Les bornes sont une rangée sans fin ; la caméra glisse de l'une à l'autre. Choisir un jeu ouvre son écran jusqu'à ce qu'il
  * remplisse la fenêtre, sa démonstration y reste deux secondes, puis le jeu part ; venir d'un jeu fait le mouvement inverse. Les images viennent des vitrines (vitrine.h).

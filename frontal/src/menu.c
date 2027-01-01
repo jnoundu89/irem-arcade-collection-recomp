@@ -1,7 +1,7 @@
 /*
  * frontal : le menu (voir menu.h) : la navigation et les actions. Les pages viennent de menu_pages.c, leur dessin de
  * menu_dessin.c, le choix du jeu de carrousel.c.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Le menu est reconstruit à chaque image à partir des réglages ; le dessin dit où tombe chaque chose, pour la souris.
  */
@@ -17,6 +17,7 @@
 #include "frontal/image.h"
 #include "frontal/defis.h"
 #include "frontal/galerie.h"
+#include "frontal/en_ligne.h"
 #include "frontal/infos.h"
 #include "frontal/jukebox.h"
 #include "frontal/lecteur.h"
@@ -107,6 +108,25 @@ int menu_destination(int *boss)
 {
 	*boss = partir_boss;
 	return partir_niveau;
+}
+
+static int ligne_geste;
+static char ligne_code[16];
+
+const char *menu_ligne_code(void)
+{
+	return ligne_code;
+}
+
+void menu_ouvrir_ligne(void)
+{
+	menu_ouvrir();
+	aller(MP_LIGNE);
+}
+
+int menu_ligne(void)
+{
+	return ligne_geste;
 }
 
 static int geste(int g, int entree)
@@ -218,6 +238,10 @@ static int changer(const menu_contexte *c, const menu_element *e, int sens)
 		r->volume += 5 * sens;
 		r->volume = r->volume < 0 ? 0 : r->volume > 100 ? 100 : r->volume;
 		return MENU_SON | MENU_ECRIRE;
+	case MID_LIGNE_ADRESSE: case MID_LIGNE_CODE: return 0;
+	case MID_LIGNE_DELAI:
+		r->delai_en_ligne = suivant(r->delai_en_ligne, DUEL_DELAI_MAX + 1, sens);
+		return MENU_ECRIRE;
 	case MID_LATENCE:
 		r->latence_son += 10 * sens;
 		r->latence_son = r->latence_son < 30 ? 30 : r->latence_son > 200 ? 200 : r->latence_son;
@@ -338,6 +362,31 @@ static int valider(const menu_contexte *c)
 			carrousel_entrer(nav.choisi, c->jeu_ouvert >= 0);
 		}
 		return 0;
+	case MID_LIGNE_ADRESSE:
+		nav.saisie = 1;
+		/* à la manette, une adresse vide part du début de celle d'ici : dans la même maison, il ne manque que la fin */
+		if (!c->reglages->adresse_en_ligne[0] && entrees_a_la_manette())
+		{
+			char ici[2][EN_LIGNE_ADRESSE];
+			char *point = en_ligne_adresses(ici) ? strrchr(ici[0], '.') : NULL;
+			if (point)
+				snprintf(point + 1, 2, "1");
+			entrees_saisie_commencer(point ? ici[0] : "");
+		}
+		else
+			entrees_saisie_commencer(c->reglages->adresse_en_ligne);
+		return 0;
+	case MID_LIGNE_CODE:
+		nav.saisie = 2;
+		entrees_saisie_code();
+		return 0;
+	case MID_LIGNE_CREER:
+	case MID_LIGNE_REJOINDRE:
+	case MID_LIGNE_HEBERGER:
+	case MID_LIGNE_ARRETER:
+		ligne_geste = e->id == MID_LIGNE_HEBERGER ? LIGNE_HEBERGER : e->id == MID_LIGNE_CREER ? LIGNE_CREER : e->id == MID_LIGNE_REJOINDRE ? LIGNE_REJOINDRE : LIGNE_ARRETER;
+		nav.choisi = 0;
+		return MENU_LIGNE;
 	case MID_FERMER: return MENU_QUITTER;
 	case MID_RECOMMENCER:
 		/* (rien à perdre hors d'une partie) */
@@ -499,6 +548,16 @@ static int retour(const menu_contexte *c)
 	case MP_BOSS:
 		ouvert = 0;
 		return MENU_FERME;
+	case MP_LIGNE:
+		/* (la partie continue derrière ; une attente, elle, s'arrête) */
+		if (en_ligne_ou() == EN_LIGNE_JOUE)
+		{
+			ouvert = 0;
+			return MENU_FERME;
+		}
+		revenir(c, MP_ACCUEIL, page, -1);
+		ligne_geste = LIGNE_ARRETER;
+		return MENU_LIGNE;
 	case MP_AVANCE:
 	case MP_COMMANDES:
 		revenir(c, MP_OPTIONS, page, -1);
@@ -602,6 +661,31 @@ int menu_traiter(const menu_contexte *c)
 			if (vue.e[i].id == MID_JUKEBOX + jouait)
 				nav.choisi = i;
 		construire(c);
+	}
+	/* (en ligne) l'adresse s'écrit : rien d'autre */
+	if (nav.saisie)
+	{
+		char texte[sizeof(c->reglages->adresse_en_ligne)];
+		int valide;
+		if (entrees_saisie(texte, sizeof(texte), &valide))
+			return 0;
+		const int code = nav.saisie == 2;
+		nav.saisie = 0;
+		if (valide == 1 && code)
+		{
+			snprintf(ligne_code, sizeof(ligne_code), "%.15s", texte);
+			ligne_geste = LIGNE_CODE;
+			nav.choisi = 0;
+			drapeaux |= MENU_LIGNE;
+		}
+		else if (valide == 1)
+		{
+			snprintf(c->reglages->adresse_en_ligne, sizeof(c->reglages->adresse_en_ligne), "%s", texte);
+			drapeaux |= MENU_ECRIRE;
+		}
+		entrees_navigation_vider();
+		construire(c);
+		return drapeaux;
 	}
 	/* une capture en cours : rien d'autre */
 	if (nav.capture >= 0)

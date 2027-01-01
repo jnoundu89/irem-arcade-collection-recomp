@@ -1,6 +1,6 @@
 /*
  * frontal : une suite d'images de la borne, compressée sans perte (256 couleurs au plus par image ; au-delà, la plus proche).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Chaque image est une suite de morceaux repris de l'image d'avant ou plus haut dans la même, à n'importe quel décalage : un
  * décor qui défile coûte presque rien. Les images se lisent donc dans l'ordre, la première d'abord.

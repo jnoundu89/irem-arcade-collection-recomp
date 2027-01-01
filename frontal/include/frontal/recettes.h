@@ -1,6 +1,6 @@
 /*
  * frontal : l'entraînement posé dans la mémoire du jeu (lot F2), d'après la fiche ([entrainement], fiche.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Le frontal ne sait rien du jeu : la fiche lui dit à quels moments le jeu en est (la partie commence, le joueur entre
  * en jeu) et ce qu'il faut écrire alors. À chaque VBLANK, après la trame, le frontal relit ces moments et, quand l'un
@@ -13,6 +13,8 @@
  */
 #ifndef FRONTAL_RECETTES_H
 #define FRONTAL_RECETTES_H
+
+#include <stdio.h>
 
 #include "frontal/fiche.h"
 #include "frontal/machine.h"
@@ -61,5 +63,9 @@ void recettes_nom_vitesse(uint32_t valeur, char *texte, size_t taille);
 const frontal_choix_fiche *recettes_choix(int i);
 /* Le nom d'une valeur d'un choix */
 void recettes_nom_valeur(int choix, int i, char *texte, size_t taille);
+
+/* (épreuves) Une copie de la machine qui note dans 'journal' chaque octet que l'entraînement écrit (VBLANK, adresse, valeur), pour en
+ * faire un scénario de MAME (irem/scenarios_f2.py). *trame : le VBLANK en cours, tenu par l'appelant. */
+const frontal_machine *recettes_noter(const frontal_machine *m, FILE *journal, const uint32_t *trame);
 
 #endif

@@ -1,6 +1,6 @@
 /*
  * frontal : le choix du jeu en carrousel (voir carrousel.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Les bornes sont des images en pixel art (borne.h), agrandies d'un facteur entier quand rien ne bouge : celle de devant de face,
  * les voisines de trois quarts. La démonstration et le logo sont tendus derrière elles, dans leurs trous.
@@ -28,8 +28,9 @@
 #define PART_COTE 0.74                  /* l'avant d'une borne de trois quarts, par rapport à celui de face */
 
 /* Les textures (ecran_charger) : le fond et celui d'avant ; l'écran, le fronton et les deux vues de chaque jeu ; la partie en pause */
-enum { JEUX = 6, F_FOND = 2, F_FOND_AVANT, F_ECRAN, F_FRONTON = F_ECRAN + JEUX, F_FACE = F_FRONTON + JEUX, F_COTE = F_FACE + JEUX,
+enum { JEUX = VITRINES_MAX, F_FOND = 2, F_FOND_AVANT, F_ECRAN, F_FRONTON = F_ECRAN + JEUX, F_FACE = F_FRONTON + JEUX, F_COTE = F_FACE + JEUX,
 	F_PAUSE = F_COTE + JEUX };
+typedef char une_texture_par_vue[F_PAUSE < ECRAN_FENTES ? 1 : -1];   /* (sinon la construction s'arrête ici) */
 
 /* (un jeu sans borne : son écran et son logo seuls) */
 static const borne SANS_BORNE = {

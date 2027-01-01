@@ -1,6 +1,6 @@
 /*
  * frontal : les réglages du joueur, et les actions qu'il peut lier à ses touches et à ses manettes.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Un fichier texte par jeu : ~/.config/arcrecomp-CLÉ/reglages.txt sous Linux (XDG_CONFIG_HOME s'il est mis),
  * %APPDATA%\ArcRecomp-CLÉ\reglages.txt sous Windows, ou celui de --reglages. Écrit avec ses explications s'il n'existe
@@ -71,6 +71,8 @@ typedef struct frontal_reglages {
 	int langue, sons_menu;
 	int son_carrousel;                  /* (une collection) la démonstration de la borne choisie s'entend */
 	int succes_annonces;                /* (bonus) un succès débloqué s'annonce en bas de l'écran, 3 s */
+	char adresse_en_ligne[64];           /* (en ligne) la dernière adresse rejointe ; le délai d'entrée, en trames (0 à 8) */
+	int delai_en_ligne;
 	int tir_auto_trames;                 /* la période du tir automatique, en trames du jeu (2 à 12) */
 	frontal_recettes_choix entrainement; /* l'entraînement posé dans la mémoire du jeu (recettes.h) */
 	int dip_choix[MAX_DIPS];             /* le choix de chaque champ de la machine */

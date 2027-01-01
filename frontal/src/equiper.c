@@ -1,6 +1,6 @@
 /*
  * frontal : l'équipement instantané, d'après la fiche (voir equiper.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/equiper.h"
 
@@ -107,7 +107,7 @@ int equiper_trame(uint32_t *vitesse)
 				}
 			}
 			else
-				ecrire(e->adresse, e->taille, e->sorte == 1 ? n : e->sorte == 4 ? v | n : v < n ? n : v);
+				ecrire(e->adresse, e->taille, e->sorte == 1 ? n : e->sorte == 4 ? v | n : e->sorte == 5 ? (v ? v : n) : v < n ? n : v);
 		}
 		deja_dans_cette_vie = 1;
 		fait |= EQUIPE_POSE;

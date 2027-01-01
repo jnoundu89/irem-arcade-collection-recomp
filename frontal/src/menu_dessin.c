@@ -1,6 +1,6 @@
 /*
  * frontal : le dessin du menu (voir menu_dessin.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Les mesures sont celles d'une fenêtre de 1280 × 800 ; M() les met à l'échelle, les lettres à l'entier le plus proche
  * pour rester nettes.

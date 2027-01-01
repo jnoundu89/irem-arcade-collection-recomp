@@ -1,6 +1,6 @@
 /*
  * frontal : les sauvegardes sur disque (lot F2c) : « Continuer » et 9 emplacements.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Les fichiers sont dans le dossier des données du jeu (reglages_dossier_donnees), sous-dossier « etats » :
  * continuer.etat (pris en quittant), emplacement-1.etat à emplacement-9.etat, et rapide.etat (la sauvegarde rapide,

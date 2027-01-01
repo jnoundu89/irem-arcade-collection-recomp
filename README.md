@@ -1,17 +1,20 @@
 # Irem Arcade Collection Recompiled
 
-Native Windows, Linux and Steam Deck versions of four Irem arcade games from 1988 and 1989, in one program:
+Native Windows, Linux and Steam Deck versions of seven Irem arcade games from 1988 to 1990, in one program:
 
 - **Image Fight** (1988)
 - **Ninja Spirit** (1988)
 - **Battle Chopper** (1988)
 - **Legend of Hero Tonma** (1989)
+- **X Multiply** (1989)
+- **Dragon Breed** (1989)
+- **Hammerin' Harry** (1990)
 
-All four run on the same arcade board, the Irem M72 with its i8751 microcontroller. Each game's original arcade program is translated to C ahead of time, then compiled. It isn't an emulator running a ROM's code, and it isn't a remake: the game logic is the arcade board's own, slowdown included.
+The first five run on the Irem M72 arcade board with its i8751 microcontroller, the last two on its successor, the M81. Each game's original arcade program is translated to C ahead of time, then compiled. It isn't an emulator running a ROM's code, and it isn't a remake: the game logic is the arcade board's own, slowdown included.
 
 **You need your own ROMs.** This project contains no game files. It's an unofficial fan project, not affiliated with or endorsed by Irem.
 
-![The game selection screen: four arcade cabinets](docs/screenshots/1-cabinets.png)
+![The game selection screen: the arcade cabinets](docs/screenshots/1-cabinets.png)
 
 | Image Fight | Ninja Spirit |
 |---|---|
@@ -20,6 +23,14 @@ All four run on the same arcade board, the Irem M72 with its i8751 microcontroll
 | Battle Chopper | Legend of Hero Tonma |
 |---|---|
 | ![Stage 1 of Battle Chopper](docs/screenshots/4-battle-chopper.png) | ![Stage 1 of Legend of Hero Tonma](docs/screenshots/5-legend-of-hero-tonma.png) |
+
+| X Multiply | Dragon Breed |
+|---|---|
+| ![Stage 1 of X Multiply](docs/screenshots/6-x-multiply.png) | ![Stage 1 of Dragon Breed](docs/screenshots/7-dragon-breed.png) |
+
+| Hammerin' Harry |
+|---|
+| ![Stage 1 of Hammerin' Harry](docs/screenshots/8-hammerin-harry.png) |
 
 ## Download and play
 
@@ -48,6 +59,9 @@ One game is enough to start playing. You need these MAME sets:
 | `nspirit.zip` | Ninja Spirit (World) | The Japan version on its own |
 | `bchopper.zip` | Battle Chopper (World) | Mr. HELI no Daibouken (Japan) on its own |
 | `loht.zip` | Legend of Hero Tonma (World) | The Japan version and the bootlegs on their own |
+| `xmultipl.zip`, merged set | X Multiply (Japan, M72 hardware), `xmultiplm72` in MAME | The World version (M81 hardware) on its own |
+| `dbreed.zip` | Dragon Breed (World, M81 hardware) | The M72 versions on their own |
+| `hharry.zip` | Hammerin' Harry (World, M81 hardware) | The US, Japan and M72 versions on their own |
 
 ROMs are recognized by their contents, so file names don't matter, and merged sets work. [ROMS.md](ROMS.md) lists every file with its CRC32.
 
@@ -59,7 +73,7 @@ The game looks for them:
 
 ## Controls
 
-Keys are read by position, so they work on any keyboard layout. The four games share the same buttons, named by position. Everything can be changed in **Options › Controls**.
+Keys are read by position, so they work on any keyboard layout. The seven games share the same buttons, named by position. Everything can be changed in **Options › Controls**.
 
 | | Keyboard | Gamepad (Xbox names) |
 |---|---|---|
@@ -83,6 +97,9 @@ Keys are read by position, so they work on any keyboard layout. The four games s
 | Ninja Spirit | Attack | Jump (hold to jump higher) | Next weapon |
 | Battle Chopper | Fire | Missile (fires upward) | |
 | Legend of Hero Tonma | Attack | Jump (hold to jump higher) | |
+| X Multiply | Fire | Fire (second button) | |
+| Dragon Breed | Fire | Get off the dragon or back on (near the ground) | |
+| Hammerin' Harry | Hammer | Jump | |
 
 To start a game, insert a coin, then press Start. Player 2 uses the numeric keypad or a second gamepad. In Legend of Hero Tonma, two players play together.
 
@@ -90,7 +107,7 @@ Image Fight's arcade screen is vertical, and so is the game: it's shown upright,
 
 ## Features
 
-In all four games:
+In all seven games:
 
 - Saves: 9 slots, a quick save, and a game kept when you quit
 - Rewind, a return to a marked point, speed from 25% to 400%
@@ -101,14 +118,14 @@ In all four games:
 
 The extras are not the same in every game yet:
 
-| | Image Fight | Ninja Spirit | Battle Chopper | Legend of Hero Tonma |
-|---|:---:|:---:|:---:|:---:|
-| Training (start at any stage, infinite lives) | ✓ | ✓ | | |
-| Achievements and statistics | ✓ | ✓ | | |
-| Jukebox | ✓ | ✓ | | |
-| Arcade mode with set credits, second loop | ✓ | | | |
-| Instant speed-up (F4, Back + Y) | ✓ | | | |
-| No slowdowns | | ✓ | ✓ | ✓ |
+| | Image Fight | Ninja Spirit | Battle Chopper | Legend of Hero Tonma | X Multiply | Dragon Breed | Hammerin' Harry |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Training (start at any stage, infinite lives) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Achievements and statistics | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Jukebox | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Arcade mode with set credits, second loop | ✓ | | | | | | |
+| Instant power-up: speed and pods (F4, Back + Y) | ✓ | | | | | | |
+| No slowdowns | | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 A game changed by training, rewinding, a loaded save or an instant power-up keeps its scores apart.
 
@@ -125,7 +142,7 @@ Found a bug? [Open an issue](../../issues) with the game, your system, what happ
 
 ## How accurate is it?
 
-Each game is compared with MAME 0.289 on recorded play sessions, frame by frame: memory, picture and sound. They include a full playthrough of each of the four games. All of them match, except for one sound sample in Battle Chopper, 1652 instead of 1649, two samples after a write to the board's sound DAC.
+Each game is compared with MAME 0.289 on recorded play sessions, frame by frame: memory, picture and sound. They include a full playthrough of each game, with the arcade board's own invincibility switch for the last three (for Hammerin' Harry, some sections where the recorded inputs got stuck are skipped). All of them match, except for one sound sample in Battle Chopper, 1652 instead of 1649, two samples after a write to the board's sound DAC.
 
 The microcontroller and the Z80 sound processor run on our own interpreters, checked against MAME's instruction by instruction. If a game ever reaches main-processor code that wasn't translated, a small built-in interpreter runs it, checked the same way.
 
@@ -139,17 +156,10 @@ Most of the code and documentation was written with AI (Claude, by Anthropic), u
 
 Comments and names in the source code are in French.
 
-## Credits
+Legend of Hero Tonma also has its own recompiled port, [LOHT-Recomp](https://github.com/Syncr0ndi/LOHT-Recomp). This collection is a separate work.
 
-- [arcade-decomp](https://github.com/cheviman/arcade-decomp) by Sebastian Toyos, which the translator is built on
-- [MAME](https://www.mamedev.org/), the reference for every comparison, and the source of parts of the translator
-- [PixelLab](https://www.pixellab.ai/), which the arcade cabinets of the game selection screen were generated with
-- [SDL](https://www.libsdl.org/), and the [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) font by the Braille Institute
-
-Legend of Hero Tonma also has its own recompiled port, [LOHT-Recomp](https://github.com/Syncr0ndi/LOHT-Recomp) by Syncr0ndi. This collection is a separate work.
-
-[NOTICES.md](NOTICES.md) has the details and licenses. Our [R-Type Collection Recompiled](https://github.com/jnoundu89/rtype-collection-recomp) is made the same way.
+Our [R-Type Collection Recompiled](https://github.com/jnoundu89/rtype-collection-recomp) is made the same way.
 
 ## License and legal
 
-The code of this repository is under the [BSD 3-Clause License](LICENSE). That license doesn't cover the games: Image Fight, Ninja Spirit, Battle Chopper and Legend of Hero Tonma, their programs, graphics, music and names are the property of Irem. Please support the official releases.
+Copyright (c) 2026 Mudora. The code of this repository is under the [GNU General Public License, version 3](LICENSE); [THIRD_PARTY.txt](THIRD_PARTY.txt) lists the parts by others and their licenses. That license doesn't cover the games: Image Fight, Ninja Spirit, Battle Chopper, Legend of Hero Tonma, X Multiply, Dragon Breed and Hammerin' Harry, their programs, graphics, music and names are the property of Irem. Please support the official releases.

@@ -1,6 +1,6 @@
 /*
  * frontal : le jukebox et le test du son (lot F4, FRONTAL.md, « Image et son »).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * La fiche du jeu donne, dans sa section [son], chaque commande du pilote son avec son genre et son nom, la commande
  * qui arrête tout, et un « lieu calme » : les interrupteurs avec lesquels la borne redémarre, le VBLANK où le départ
@@ -27,7 +27,7 @@
 #include <stdint.h>
 
 enum { JUKEBOX_MUSIQUE, JUKEBOX_AIR, JUKEBOX_BRUITAGE, JUKEBOX_BIP, JUKEBOX_GENRES };
-#define JUKEBOX_ENTREES 128
+#define JUKEBOX_ENTREES 160
 
 typedef struct jukebox_entree {
 	uint8_t commande;

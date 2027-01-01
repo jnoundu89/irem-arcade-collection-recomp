@@ -1,6 +1,6 @@
 /*
  * frontal : clavier, manettes et souris.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Les manettes passent par SDL_GameController (sur le Steam Deck, Steam Input présente une manette Xbox) : la première
  * branchée est celle du joueur 1, la deuxième celle du joueur 2 ; les actions du frontal répondent à toutes. Le clavier
@@ -77,6 +77,22 @@ void entrees_capture_commencer(int manette);
 int entrees_capture_en_cours(int32_t *lien);
 /* Les secondes qui restent avant l'abandon de la capture */
 int entrees_capture_secondes(void);
+
+/* 1 si la dernière commande du menu venait de la manette */
+int entrees_a_la_manette(void);
+
+/* ---- la saisie d'une adresse (page En ligne) ---- */
+/* Commence avec ce texte. Lettres, chiffres, point, deux-points et tiret ; les chiffres du haut du clavier sans Maj aussi (AZERTY) ;
+ * Ctrl + V colle. Les directions écrivent aussi : haut et bas changent le dernier signe, droite en ajoute un, gauche l'efface.
+ * Entrée ou A valide, Échap ou B renonce. */
+void entrees_saisie_commencer(const char *texte);
+/* La même pour un code de salon : ses signes seulement, en majuscules ; il se valide une fois complet */
+void entrees_saisie_code(void);
+/* 1 tant que la saisie est ouverte ; 'texte' reçoit ce qui est tapé. Finie : rend 0, et *valide dit si c'est validé, une seule fois
+ * (-1 : aucune saisie) */
+int entrees_saisie(char *texte, size_t taille, int *valide);
+/* Ce qui est écrit, pour l'afficher : ne prend pas la validation */
+const char *entrees_saisie_texte(void);
 
 /* ---- le script d'essai (--essai) ---- */
 /* La manette d'essai remplace les manettes branchées : elle est la manette du joueur 1, de la famille donnée */

@@ -1,7 +1,7 @@
 /*
  * frontal : l'écran large (lot F4) : des panneaux dans les bandes libres de part et d'autre de l'image, qui reste au
  * rapport de la borne.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Chaque côté reçoit un contenu au choix :
  * - reflet : l'image de la borne, réduite, floue et assombrie, son bord prolongé en miroir dans le panneau ;

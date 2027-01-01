@@ -1,6 +1,6 @@
 /*
  * frontal : les textes du menu, en français et en anglais.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef FRONTAL_TEXTES_H
 #define FRONTAL_TEXTES_H
@@ -28,7 +28,7 @@ enum {
 	/* l'écran des ROM (roms_ecran.h) */
 	T_ROMS_INTRO, T_ROMS_PRET, T_ROMS_MANQUE, T_ROMS_REFUSE, T_ROMS_FICHIER, T_ROMS_DEPOSER, T_ROMS_DECK,
 	T_ROMS_JOUER, T_ROMS_CHERCHER, T_ROMS_ACCEPTE, T_ROMS_VERSION, T_ROMS_INCONNU, T_ROMS_TROUVE, T_ROMS_RIEN,
-	T_ROMS_ABSENTES, T_NOMBRE
+	T_ROMS_ABSENTES, T_BORNES_PREPARATION, T_BORNES_UNE_FOIS, T_NOMBRE
 };
 
 /* La langue du menu : 0 français, 1 anglais */

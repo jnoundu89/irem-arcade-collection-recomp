@@ -1,6 +1,6 @@
 /*
  * frontal : les thèmes de couleurs (voir couleurs.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Les constantes de la daltonisation sont celles des articles cités dans couleurs.h (des mesures publiées, pas du
  * code) : la matrice RVB linéaire vers LMS et son inverse, les projections du protanope et du deutéranope, et la

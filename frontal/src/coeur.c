@@ -1,6 +1,6 @@
 /*
  * frontal : le coeur (voir coeur.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/coeur.h"
 
@@ -19,6 +19,7 @@ static coroutine *borne;
 static uint32_t numero_vblank;
 static int arret_demande, code_fin, finie;
 static int reprise_demandee, au_point_de_reprise;
+static size_t pile_max;                 /* la plus grande pile de la borne vue à la fin d'une trame */
 
 static void corps(void *argument)
 {
@@ -108,6 +109,27 @@ int frontal_coeur_ouvrir_reprise(const frontal_machine *m, uint32_t dsw, const u
 	return 0;
 }
 
+size_t frontal_coeur_pile_max(void)
+{
+	return pile_max;
+}
+
+/* La pile de la borne à la fin d'une trame. Un programme traduit dont la boucle principale s'empile (un appel C de plus à chaque trame)
+ * marche des heures, puis écrit hors de sa pile : au-delà de FRONTAL_PILE_NORMALE on le dit, avant la fin on arrête la borne. */
+static int pile_surveiller(void)
+{
+	void *debut;
+	size_t taille;
+	coroutine_pile_en_usage(borne, &debut, &taille);
+	if (taille > pile_max)
+	{
+		if (pile_max <= FRONTAL_PILE_NORMALE && taille > FRONTAL_PILE_NORMALE)
+			fprintf(stderr, "pile de la borne : %zu octets au VBLANK %u : le programme s'empile (SORTIES, jeu.toml)\n", taille, numero_vblank);
+		pile_max = taille;
+	}
+	return taille < TAILLE_PILE - (TAILLE_PILE >> 3);
+}
+
 uint32_t frontal_coeur_trame(int *code)
 {
 	au_point_de_reprise = 0;
@@ -115,6 +137,14 @@ uint32_t frontal_coeur_trame(int *code)
 	{
 		if (code)
 			*code = code_fin;
+		return 0;
+	}
+	if (!pile_surveiller())
+	{
+		fprintf(stderr, "pile de la borne presque pleine : la borne s'arrête\n");
+		finie = 1;
+		if (code)
+			*code = 3;
 		return 0;
 	}
 	if (code)

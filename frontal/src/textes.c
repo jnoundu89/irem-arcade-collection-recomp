@@ -1,6 +1,6 @@
 /*
  * frontal : les textes du menu (voir textes.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/textes.h"
 
@@ -126,6 +126,10 @@ static const char *const TEXTES[T_NOMBRE][2] = {
 	[T_ROMS_TROUVE] = { "Nouvelles ROM trouvées.", "New ROMs found." },
 	[T_ROMS_RIEN] = { "Aucune nouvelle ROM dans ces dossiers.", "No new ROMs in these folders." },
 	[T_ROMS_ABSENTES] = { "Ses ROM manquent. A : les ajouter.", "ROMs missing. A: add them." },
+	/* l'écran de préparation des bornes, avant le menu (2026-12-22) */
+	[T_BORNES_PREPARATION] = { "Préparation des bornes", "Preparing the arcade cabinets" },
+	[T_BORNES_UNE_FOIS] = { "Une seule fois : chaque jeu enregistre sa démonstration.",
+		"Only once: each game records its attract demo." },
 };
 
 void textes_langue(int langue)

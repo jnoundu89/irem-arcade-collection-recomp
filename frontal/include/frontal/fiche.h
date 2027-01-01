@@ -1,6 +1,6 @@
 /*
  * frontal : la fiche d'un jeu (FRONTAL.md, section 1), un fichier de données lisible, sans octet de ROM.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Format : des sections [nom], puis des lignes « clé = valeur » ; « # » commence un commentaire (en début de ligne ou
  * après une espace). Une valeur en deux langues s'écrit « texte français | texte anglais ». Sections lues en F1 :
@@ -13,9 +13,10 @@
  *              chaque mise sous tension), description
  *              meilleur = 0xA39BA, 3                 (Ninja Spirit) le meilleur score affiché est rangé à part : les premiers
  *                                                    octets du tableau y sont recopiés quand il est remis en place
+ *              aussi = 0xD54E, 3                     (Silk Worm) un autre morceau à garder avec le tableau ; deux au plus
  *
  *   [entrainement] (lot F2) : ce que l'entraînement pose dans la mémoire du jeu, et quand. Les moments sont des
- *              valeurs que le jeu prend lui-même (« adresse:taille = valeur », mot en petit-boutiste) :
+ *              valeurs que le jeu prend lui-même (« adresse:taille = valeur », mot dans l'ordre des octets de la machine) :
  *                apres = 300                         les moments ne comptent qu'à partir de ce VBLANK (au
  *                                                    démarrage, le test de la RAM y écrit de tout)
  *                debut_partie = 0x42F1D:1 = 1 si 0x40000:2 = 0x0F03    la partie commence (la valeur y arrive),
@@ -39,6 +40,12 @@
  *                                                    pour une seule trame revient à sa valeur
  *                en_vie = adresse:taille = valeur    ce qui tient du début à la fin d'une vie (les essais du retour
  *                                                    éclair), quand le moment « en_jeu » ne dure pas
+ *              (Rygar) Une valeur de plus par valeur d'un choix, dans le même ordre (la place dans le monde de chaque round) :
+ *                suite = clé | adresse:taille | v1, v2, ...
+ *                suite_quand = adresse:taille = valeur si ...      les suites attendent ce moment (sans lui : avec le choix)
+ *                copie = clé | adresse | source, pas, octets    avec les suites : ces octets, pris en source + pas fois la
+ *                                                    place de la valeur, vont à l'adresse (Rygar : le nom de la contrée,
+ *                                                    dans la ROM du joueur)
  *              D'autres valeurs tenues de la même façon, chacune une option oui ou non du menu (R2d : l'invulnérabilité
  *              de R-Type II, que le jeu pose et efface lui-même) :
  *                tenir = clé | adresse:taille = valeur si ... | texte français | texte anglais
@@ -59,6 +66,9 @@
  *                                                       ou « != »
  *                score = 0x42F34:4 bcd                une valeur (1 à 4 octets)
  *                vies = 0x42F32:1 - 1
+ *                mort = 0xC09E:1 & 0x80               ces bits seulement
+ *                score = 0xE0000[0xE0254]:4 bcd       (In the Hunt) à cette adresse, plus le mot rangé en 0xE0254 : le jeu
+ *                                                    suit son score par un pointeur
  *
  *   [temps]    facteur_sans_ralentissements = 2   le facteur du processeur de « Sans ralentissements » : le plus
  *              petit mesuré sans aucune trame ralentie (absent : pas d'option)
@@ -66,7 +76,8 @@
  *   [equiper] (équipement instantané, Select + Y ou F4) : ce qu'il faut écrire en pleine partie pour équiper le
  *              vaisseau ; le jeu fait le reste (crée la Force, les Bits). Une ligne « si » dit quand c'est possible
  *              (sinon la demande attend) ; puis « clé = ADRESSE:TAILLE = V » (écrire V), « >= V » (remonter à V au
- *              moins), « |= V » (ajouter ces bits), ou « | v1, v2, ... » (une liste : chaque appui suivant de la même vie passe à la valeur qui
+ *              moins), « ?= V » (écrire V si la valeur est 0, sinon la laisser : 2026-12-22, les modules d'Image Fight),
+ *              « |= V » (ajouter ces bits), ou « | v1, v2, ... » (une liste : chaque appui suivant de la même vie passe à la valeur qui
  *              suit celle en mémoire) :
  *                si = 0x40020:2 = 0x2027
  *                force = 0x40037:1 = 3
@@ -78,7 +89,7 @@
  * Les conditions (« partie », « pause_depart », « si » de [equiper], et le « si » des moments) : « ADRESSE:TAILLE = V »,
  * « != V » ou « dans A-B », l'adresse suivie peut-être de « & MASQUE » ; puis, peut-être, « si CONDITION et CONDITION »
  * (toutes doivent tenir). [boutons] pause_depart2 : la condition du joueur 2, quand les deux jouent ensemble (sans elle,
- * celle du joueur 1). [lieu] « + N » ajoute au niveau lu ; [infos] « x10 » après bcd multiplie (le zéro que la borne ajoute).
+ * celle du joueur 1). [lieu] « + N » ajoute au niveau lu ; [infos] « x10 », après bcd ou seul, multiplie (le zéro que la borne ajoute).
  *
  * Une clé inconnue est ignorée.
  */
@@ -92,14 +103,17 @@
 
 #define FICHE_BOUTONS 4
 #define FICHE_SEUILS 16
+#define FICHE_AUSSI 2
 #define FICHE_CHOIX 12
-#define FICHE_VALEURS 12
+#define FICHE_VALEURS 28
 #define FICHE_TENIR 4
 #define FICHE_INFOS 24
 #define FICHE_EQUIPER 8
 #define FICHE_ET 3
-#define FICHE_AVEC 8
+#define FICHE_AVEC 20
+#define FICHE_SUITES 6
 #define FICHE_TOUJOURS 2
+#define FICHE_COPIES 2
 
 /* Une condition sur la mémoire du jeu : « ADRESSE:TAILLE = V », « != V », ou « dans A-B » (bornes comprises), jusqu'à
  * FICHE_ET à la fois */
@@ -125,11 +139,26 @@ typedef struct frontal_avec_fiche {
 	frontal_moment m;
 } frontal_avec_fiche;
 
+/* Une valeur de plus par valeur d'un choix (« suite ») */
+typedef struct frontal_suite_fiche {
+	char cle[24];
+	uint32_t adresse, taille;
+	int n;
+	uint32_t valeurs[FICHE_VALEURS];
+} frontal_suite_fiche;
+
+/* Des octets du jeu recopiés avec un choix (« copie ») */
+typedef struct frontal_copie_fiche {
+	char cle[24];
+	uint32_t adresse, source, pas, octets;
+} frontal_copie_fiche;
+
 /* Une écriture de l'équipement instantané ([equiper]) */
 typedef struct frontal_equiper_fiche {
 	char cle[24];
 	uint32_t adresse, taille;
-	int sorte;                                          /* 1 : écrire ; 2 : au moins ; 3 : liste parcourue ; 4 : bits ajoutés */
+	int sorte;                                          /* 1 : écrire ; 2 : au moins ; 3 : liste parcourue ; 4 : bits ajoutés ;
+	                                                     * 5 : écrire si la valeur est 0 */
 	int n;                                              /* la valeur (n = 1), ou la liste */
 	uint32_t valeurs[FICHE_VALEURS];
 } frontal_equiper_fiche;
@@ -144,7 +173,9 @@ typedef struct frontal_tenir_fiche {
 /* Une valeur de la partie ([infos]) */
 typedef struct frontal_info_fiche {
 	char cle[24];
-	uint32_t adresse, taille;                           /* 1 à 4 octets, petit-boutiste */
+	uint32_t adresse, taille;                           /* 1 à 4 octets, dans l'ordre de la machine */
+	uint32_t pointeur;                                  /* « ADRESSE[POINTEUR] » : le mot à ajouter à l'adresse (0 : aucun) */
+	uint32_t masque;                                    /* « & MASQUE » (0 : tous les bits) */
 	int bcd;
 	int32_t facteur;                                    /* « x10 » : la valeur affichée (0 ou 1 : telle quelle) */
 	int32_t decalage;                                   /* retiré de la valeur lue */
@@ -174,6 +205,8 @@ typedef struct frontal_fiche {
 		int present;
 		uint32_t debut, taille, trame;
 		uint32_t meilleur, taille_meilleur;             /* où recopier le début du tableau remis (0 : nulle part) */
+		int n_aussi;
+		uint32_t aussi[FICHE_AUSSI][2], totale;         /* adresse et taille d'autres morceaux gardés ; la taille de tout */
 	} scores;
 	/* l'entraînement : des moments, des départs, des choix */
 	struct {
@@ -188,6 +221,11 @@ typedef struct frontal_fiche {
 		frontal_tenir_fiche tenir[FICHE_TENIR];
 		int n_avec;
 		frontal_avec_fiche avec[FICHE_AVEC];
+		int n_suites;
+		frontal_moment suite_quand;
+		frontal_suite_fiche suites[FICHE_SUITES];
+		int n_copies;
+		frontal_copie_fiche copies[FICHE_COPIES];
 		int n_toujours;
 		frontal_moment toujours[FICHE_TOUJOURS];
 		frontal_moment en_vie;
@@ -225,7 +263,7 @@ int fiche_lire(frontal_fiche *f, const char *texte, char *erreur, size_t taille)
 int fiche_condition(const frontal_machine *m, const frontal_condition *c, int sans);
 /* Un moment ou une écriture seuls : « ADRESSE:TAILLE = V [si ...] » ; rend 0 (present mis), ou 1 */
 int fiche_moment_lire(char *valeur, frontal_moment *m);
-/* La mémoire du jeu, petit-boutiste, 1 à 4 octets (un octet illisible vaut 0) */
+/* La mémoire du jeu, dans l'ordre des octets de la machine (grand_boutiste), 1 à 4 octets (un octet illisible vaut 0) */
 uint32_t fiche_lire_memoire(const frontal_machine *m, uint32_t adresse, uint32_t taille);
 void fiche_ecrire(const frontal_machine *m, uint32_t adresse, uint32_t taille, uint32_t valeur);
 

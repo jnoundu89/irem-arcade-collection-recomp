@@ -1,7 +1,7 @@
 /*
  * frontal : les images du jeu pour le menu (refonte) : le jeu en pause, les vignettes des sauvegardes, les aperçus des
  * départs et le logo, au thème des couleurs du joueur ; et ce qu'on en tire : un fond flou, une couleur d'accent.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Tout vient de la borne à l'exécution (son image, les fichiers d'état du joueur) ; rien n'est rangé dans git. Les
  * calculs sont gardés : refaits seulement quand l'image change (le jeu est en pause tant que le menu est ouvert).

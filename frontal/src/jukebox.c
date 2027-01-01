@@ -1,6 +1,6 @@
 /*
  * frontal : le jukebox et le test du son (voir jukebox.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/jukebox.h"
 

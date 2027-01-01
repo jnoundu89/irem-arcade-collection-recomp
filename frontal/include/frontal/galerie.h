@@ -1,7 +1,7 @@
 /*
  * frontal : la galerie (PLAN-FRONTAL-2.md) : chaque ennemi du jeu, d'abord une silhouette, puis son image une fois rencontré, puis sa
  * fiche une fois vaincu sans aide.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Les images viennent du jeu lui-même : un processus enfant (processus.h) joue chaque niveau une fois, invulnérable et sans tirer, et
  * filme chaque ennemi : ses sprites seuls, et une courte scène avec le son. Un fichier par ennemi, DONNÉES/galerie/CLÉ.dat, jamais

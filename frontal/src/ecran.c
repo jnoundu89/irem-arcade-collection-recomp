@@ -1,6 +1,6 @@
 /*
  * frontal : la fenêtre et la mise à l'échelle (voir ecran.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/ecran.h"
 
@@ -553,13 +553,12 @@ void ecran_fermer(void)
 
 /* ---- (refonte du menu) des images, la police de la borne, des dégradés ---- */
 
-#define FENTES 32
-static SDL_Texture *fentes[FENTES];
-static int fentes_l[FENTES], fentes_h[FENTES];
+static SDL_Texture *fentes[ECRAN_FENTES];
+static int fentes_l[ECRAN_FENTES], fentes_h[ECRAN_FENTES];
 
 void ecran_charger(int fente, const uint32_t *pixels, int l, int h, int lisse)
 {
-	if (fente < 0 || fente >= FENTES || !pixels || l <= 0 || h <= 0)
+	if (fente < 0 || fente >= ECRAN_FENTES || !pixels || l <= 0 || h <= 0)
 		return;
 	if (!fentes[fente] || fentes_l[fente] != l || fentes_h[fente] != h)
 	{
@@ -581,7 +580,7 @@ void ecran_image(int fente, SDL_Rect d, const SDL_Rect *source, const uint32_t *
 	int lum)
 {
 	ecran_charger(fente, pixels, l, h, lisse);
-	if (fente < 0 || fente >= FENTES || !fentes[fente] || !pixels)
+	if (fente < 0 || fente >= ECRAN_FENTES || !fentes[fente] || !pixels)
 		return;
 	lum = lum < 0 ? 0 : lum > 255 ? 255 : lum;
 	SDL_SetTextureColorMod(fentes[fente], (Uint8)lum, (Uint8)lum, (Uint8)lum);
@@ -749,7 +748,7 @@ int ecran_texte_borne(int x, int y, int k, uint32_t trait, uint32_t ombre, const
 void ecran_triangles(int fente, const ecran_sommet *s, int n)
 {
 	static SDL_Vertex v[ECRAN_SOMMETS];
-	SDL_Texture *texture = fente >= 0 && fente < FENTES ? fentes[fente] : NULL;
+	SDL_Texture *texture = fente >= 0 && fente < ECRAN_FENTES ? fentes[fente] : NULL;
 	n = n < ECRAN_SOMMETS ? n : ECRAN_SOMMETS;
 	for (int i = 0; i < n; i++)
 	{
@@ -791,7 +790,7 @@ void ecran_degrade(SDL_Rect r, uint32_t debut, uint32_t fin, int vertical)
 
 static void liberer_refonte(void)
 {
-	for (int i = 0; i < FENTES; i++)
+	for (int i = 0; i < ECRAN_FENTES; i++)
 	{
 		if (fentes[i])
 			SDL_DestroyTexture(fentes[i]);

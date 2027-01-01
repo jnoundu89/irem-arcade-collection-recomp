@@ -1,6 +1,6 @@
 /*
  * frontal : le tableau des scores gardé (voir scores.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Le fichier est du texte : l'adresse, la taille, puis les octets en hexadécimal, 16 par ligne. Il est écrit à côté
  * (.tmp) puis renommé, pour ne jamais rester à moitié écrit.
@@ -24,6 +24,19 @@ static int garde_valide;              /* le tableau de la RAM a été remis ou r
 static int rejeu;                     /* mode rejeu : remettre seulement */
 static uint8_t a_remettre[MAX_TABLEAU];
 static int remettre;
+
+/* L'adresse de l'octet i de ce qui est gardé : le tableau, puis les morceaux « aussi » */
+static uint32_t place(uint32_t i)
+{
+	int k;
+
+	if (i < fiche.scores.taille)
+		return fiche.scores.debut + i;
+	i -= fiche.scores.taille;
+	for (k = 0; i >= fiche.scores.aussi[k][1]; k++)
+		i -= fiche.scores.aussi[k][1];
+	return fiche.scores.aussi[k][0] + i;
+}
 
 static void nommer(void)
 {
@@ -55,10 +68,10 @@ static int lire_fichier(const char *chemin, uint8_t *octets)
 		}
 	}
 	fclose(f);
-	if (debut != fiche.scores.debut || taille != fiche.scores.taille || n != taille)
+	if (debut != fiche.scores.debut || taille != fiche.scores.totale || n != taille)
 	{
 		fprintf(stderr, "scores : %s ne correspond pas à la fiche (adresse %X, %u octets attendus), ignoré\n", chemin,
-			(unsigned)fiche.scores.debut, (unsigned)fiche.scores.taille);
+			(unsigned)fiche.scores.debut, (unsigned)fiche.scores.totale);
 		return 1;
 	}
 	return 0;
@@ -75,9 +88,9 @@ static int ecrire_fichier(const uint8_t *octets)
 		return 1;
 	fprintf(f, "# Tableau des scores de %s, gardé par le frontal d'ArcRecomp (la RAM de la borne, pas sa ROM).\n"
 		"# Partie : %s\ndebut = %X\ntaille = %u\n", fiche.nom, marque_partie[0] ? marque_partie : "jeu d'origine",
-		(unsigned)fiche.scores.debut, (unsigned)fiche.scores.taille);
-	for (uint32_t i = 0; i < fiche.scores.taille; i++)
-		fprintf(f, "%02x%s", octets[i], (i % 16 == 15 || i + 1 == fiche.scores.taille) ? "\n" : " ");
+		(unsigned)fiche.scores.debut, (unsigned)fiche.scores.totale);
+	for (uint32_t i = 0; i < fiche.scores.totale; i++)
+		fprintf(f, "%02x%s", octets[i], (i % 16 == 15 || i + 1 == fiche.scores.totale) ? "\n" : " ");
 	const int erreur = ferror(f);
 	if (fclose(f) != 0 || erreur)
 	{
@@ -92,8 +105,11 @@ void scores_brancher(const frontal_machine *m, const frontal_fiche *f, const cha
 	machine = m;
 	fiche = *f;
 	rejeu = 0;
+	fiche.scores.totale = fiche.scores.taille;
+	for (int k = 0; k < fiche.scores.n_aussi; k++)
+		fiche.scores.totale += fiche.scores.aussi[k][1];
 	snprintf(dossier_donnees, sizeof(dossier_donnees), "%s", dossier);
-	if (fiche.scores.taille > MAX_TABLEAU)
+	if (fiche.scores.totale > MAX_TABLEAU)
 		fiche.scores.present = 0;
 }
 
@@ -115,14 +131,14 @@ void scores_marquer(const char *marque)
 	nommer();
 	/* le tableau en RAM reste celui de la partie ; il ira dans le fichier de la nouvelle marque s'il change */
 	if (garde_valide)
-		memset(garde, 0xFF, fiche.scores.taille);
+		memset(garde, 0xFF, fiche.scores.totale);
 }
 
 static void relire(uint8_t *octets)
 {
-	for (uint32_t i = 0; i < fiche.scores.taille; i++)
+	for (uint32_t i = 0; i < fiche.scores.totale; i++)
 	{
-		const int v = machine->lire(machine->contexte, fiche.scores.debut + i);
+		const int v = machine->lire(machine->contexte, place(i));
 		octets[i] = (uint8_t)(v < 0 ? 0 : v);
 	}
 }
@@ -135,8 +151,8 @@ void scores_trame(uint32_t numero)
 	{
 		if (remettre)
 		{
-			for (uint32_t i = 0; i < fiche.scores.taille; i++)
-				machine->ecrire(machine->contexte, fiche.scores.debut + i, a_remettre[i]);
+			for (uint32_t i = 0; i < fiche.scores.totale; i++)
+				machine->ecrire(machine->contexte, place(i), a_remettre[i]);
 			for (uint32_t i = 0; i < fiche.scores.taille_meilleur && i < fiche.scores.taille; i++)
 				machine->ecrire(machine->contexte, fiche.scores.meilleur + i, a_remettre[i]);
 		}
@@ -153,10 +169,10 @@ void scores_garder(void)
 	if (!garde_valide || rejeu)
 		return;
 	relire(maintenant);
-	if (!memcmp(maintenant, garde, fiche.scores.taille))
+	if (!memcmp(maintenant, garde, fiche.scores.totale))
 		return;
 	if (ecrire_fichier(maintenant) == 0)
-		memcpy(garde, maintenant, fiche.scores.taille);
+		memcpy(garde, maintenant, fiche.scores.totale);
 	else
 		fprintf(stderr, TX("scores : impossible d'écrire %s\n", "scores: can't write %s\n"), fichier);
 }

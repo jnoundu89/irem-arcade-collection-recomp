@@ -4,7 +4,7 @@
  * l'équipement ; chaque appui suivant de la même vie fait aussi passer les listes (le laser) à la valeur suivante.
  * Quand la fiche dit que ce n'est pas possible (mort, arrivée du vaisseau), la demande attend la première trame où
  * ça l'est. La partie est alors marquée (« equipement ») par le frontal.
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #ifndef FRONTAL_EQUIPER_H
 #define FRONTAL_EQUIPER_H

@@ -1,6 +1,6 @@
 /*
  * frontal : l'état de la borne sur disque (FRONTAL.md, sections 3 et 5 ; lot F2).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  *
  * Deux étages.
  * - Les sections : la machine écrit son état en sections nommées (8 signes au plus, puis la taille sur 4 octets, puis

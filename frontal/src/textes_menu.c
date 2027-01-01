@@ -1,6 +1,6 @@
 /*
  * frontal : les textes courts de la refonte du menu (voir textes_menu.h).
- * Copyright (c) 2026, ArcRecomp. BSD 3-Clause License.
+ * Copyright (c) 2026, Mudora. GPL-3.0.
  */
 #include "frontal/textes_menu.h"
 
@@ -227,6 +227,55 @@ static const char *const TEXTES[TM_NOMBRE][2] = {
 	[TM_B_JOUER] = { "Jouer", "Play" },
 	[TM_AIDE_CONTINUER] = { "Reprendre là où elle en était.", "Pick up where it left off." },
 	[TM_AIDE_NOUVELLE] = { "La borne démarre, la partie gardée est perdue.", "The machine starts; the kept game is lost." },
+	[TM_EN_LIGNE] = { "En ligne", "Online" },
+	[TM_AIDE_EN_LIGNE] = { "Jouer à deux, chacun chez soi.", "Two players, each at home." },
+	[TM_HEBERGER] = { "Héberger", "Host" },
+	[TM_AIDE_HEBERGER] = { "Attendre l'autre joueur ; vous serez le joueur 1. Il lui faut votre adresse.", "Wait for the other player; you will be player 1. They need your address." },
+	[TM_REJOINDRE] = { "Rejoindre", "Join" },
+	[TM_AIDE_REJOINDRE] = { "Appeler l'adresse ci-dessus ; vous serez le joueur 2.", "Call the address above; you will be player 2." },
+	[TM_ADRESSE] = { "Adresse", "Address" },
+	[TM_AIDE_ADRESSE] = { "Celle que l'autre joueur voit en hébergeant.", "The one the other player sees when hosting." },
+	[TM_AIDE_SAISIE] = { "Écrivez l'adresse, puis Entrée. Échap pour renoncer.", "Type the address, then Enter. Esc to give up." },
+	[TM_AIDE_SAISIE_MANETTE] = { "Haut, bas : le chiffre. Droite : le suivant. Gauche : effacer. A : garder.", "Up, down: the digit. Right: the next one. Left: erase. A: keep." },
+	[TM_DELAI] = { "Délai", "Delay" },
+	[TM_AIDE_DELAI] = { "Le retard de vos commandes, en trames. Plus grand si l'image saute ; 2 convient souvent.", "Your own input delay, in frames. Raise it if the picture jumps; 2 is often fine." },
+	[TM_ATTENTE_JOUEUR] = { "En attente d'un joueur...", "Waiting for a player..." },
+	[TM_APPEL] = { "Appel en cours...", "Calling..." },
+	[TM_LIGNE_ARRETER] = { "Arrêter", "Stop" },
+	[TM_AIDE_LIGNE_ARRETER] = { "Hors de la maison : Tailscale, ou le port UDP 47800 ouvert vers cette machine.", "Away from home: Tailscale, or UDP port 47800 open to this machine." },
+	[TM_LIGNE_QUITTER] = { "Quitter la partie", "Leave the match" },
+	[TM_AIDE_LIGNE_QUITTER] = { "L'autre joueur en est prévenu.", "The other player is told." },
+	[TM_AIDE_LIGNE_REPRENDRE] = { "La partie continue pendant ce menu.", "The match goes on behind this menu." },
+	[TM_LIGNE_CHEZ_VOUS] = { "%s (maison)", "%s (home)" },
+	[TM_LIGNE_TAILSCALE] = { "%s Tailscale", "%s Tailscale" },
+	[TM_LIGNE_PING] = { "Ping : %d ms", "Ping: %d ms" },
+	[TM_LIGNE_AUCUNE_ADRESSE] = { "Pas de réseau", "No network" },
+	[TM_LIGNE_CREER] = { "Créer un salon", "Create a room" },
+	[TM_AIDE_LIGNE_CREER] = { "Un code à donner à l'autre joueur ; vous serez le joueur 1.", "A code to give the other player; you will be player 1." },
+	[TM_LIGNE_CODE] = { "Rejoindre par code", "Join by code" },
+	[TM_AIDE_LIGNE_CODE] = { "Écrire le code reçu ; vous serez le joueur 2.", "Enter the code you were given; you will be player 2." },
+	[TM_AIDE_CODE_CLAVIER] = { "Les six signes du code, puis Entrée. Échap pour renoncer.", "The six signs of the code, then Enter. Esc to give up." },
+	[TM_AIDE_CODE_MANETTE] = { "Haut, bas : le signe. Droite : le suivant. Gauche : effacer. A : appeler.", "Up, down: the sign. Right: the next one. Left: erase. A: call." },
+	[TM_LIGNE_CREATION] = { "Création du salon...", "Creating the room..." },
+	[TM_LIGNE_CODE_ICI] = { "Code : %.3s %s", "Code: %.3s %s" },
+	[TM_AIDE_LIGNE_CODE_ICI] = { "Donnez ce code à l'autre joueur ; il sert dix minutes.", "Give this code to the other player; it lasts ten minutes." },
+	[TM_AUCUNE] = { "aucune", "none" },
+	[TM_L_PORT] = { "Port déjà pris", "Port already in use" },
+	[TM_L_ADRESSE] = { "Adresse inconnue", "Unknown address" },
+	[TM_L_REPONSE] = { "Pas de réponse", "No answer" },
+	[TM_L_VERSION] = { "Versions différentes", "Different versions" },
+	[TM_L_JEU] = { "Ce n'est pas ce jeu", "Not the same game" },
+	[TM_L_OCCUPE] = { "Partie déjà en cours", "Match already on" },
+	[TM_L_PARTI] = { "Autre joueur parti", "Other player left" },
+	[TM_L_PERDU] = { "Connexion perdue", "Connection lost" },
+	[TM_L_ECART] = { "Jeux désaccordés", "Games out of step" },
+	[TM_L_ERREUR] = { "Partie interrompue", "Match stopped" },
+	[TM_L_SERVICE] = { "Service injoignable", "Service unreachable" },
+	[TM_L_CODE] = { "Code inconnu ou fini", "Unknown or old code" },
+	[TM_L_CHEMIN] = { "Box trop fermées", "Routers too strict" },
+	[TM_L_FIN] = { "Partie en ligne terminée", "Online match over" },
+	[TM_L_ATTEND_AUTRE] = { "Attente de l'autre joueur...", "Waiting for the other player..." },
+	[TM_L_VOUS] = { "En ligne : vous êtes le joueur %d", "Online: you are player %d" },
 };
 
 const char *TM(int id)
