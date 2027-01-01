@@ -64,6 +64,9 @@ typedef struct vitrine {
 } vitrine;
 
 static vitrine vitrines[VITRINES_MAX];
+#if PROCESSUS_PLACES <= VITRINES_MAX
+#error "une place de calcul par jeu, plus celle des aperçus"
+#endif
 static int n_vitrines;
 static Uint32 derniere, derniere_scene;
 static int scenes_lues;

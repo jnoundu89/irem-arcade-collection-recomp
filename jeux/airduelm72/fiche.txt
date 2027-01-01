@@ -1,0 +1,169 @@
+# Fiche d'Air Duel pour le frontal d'ArcRecomp (FRONTAL.md). Des données seulement : aucun octet de ROM. Format :
+# frontal/include/frontal/fiche.h. Les adresses sont celles du bus du V30 (RAM de travail en 0xA0000), relevées le 2027-01-01 dans le
+# programme et sur les scénarios.
+
+[jeu]
+nom = Air Duel
+annee = 1990
+editeur = Irem
+
+[boutons]
+# Les clés vont par position, les mêmes dans les jeux de la collection Irem.
+bouton1 = bouton_a | Tir | Fire
+bouton2 = bouton_b | Bombe | Bomb
+# 0xA2324 : bit 1, le joueur 1 joue ; bits 4 et 5, l'attente d'un crédit pour continuer
+pause_depart = 0xA2324:1 & 0x33 = 0x02
+
+[lieu]
+# 0xA233E : la mission, 0 au départ (10203), plus une à chaque mission finie, sans revenir à 0 au second tour
+niveau = 0xA233E:1 + 1
+
+[vitrine]
+# Ce que le menu montre du jeu : l'orange du logo ; le logo, l'écran titre à la trame 2000 (demo), sans la marque au-dessus ; la scène : la
+# première démonstration, le bombardier, entre deux fondus (2240 à 3120). Le bruit de la pièce : la commande de chaque crédit.
+accent = 0xF07020
+logo = 2000 | 143, 50, 188, 164
+demo = 2240, 880
+piece = 0x29
+
+[infos]
+partie = 0xA2324:1 & 0x03 != 0
+# Quatre octets en BCD ; la borne ajoute deux zéros (12756)
+score = 0xA238A:4 bcd x100
+vies = 0xA2391:1
+mission = 0xA233E:1
+bombes = 0xA23A2:1
+# Le bit 6 de la fiche du joueur : l'appareil est détruit (1C4BC)
+mort = 0xA235A:1 & 0x40
+
+[scores]
+# Les dix fiches de 13 octets du classement (score BCD sur 3 octets, mission, nom), posées au démarrage
+debut = 0xA3D4E
+taille = 130
+trame = 990
+
+[entrainement]
+# Le départ : 0xA2394 prend 4 quand « start » est lu, avant que la mission ne se charge ; l'appareil se prépare en 30B2, et le joueur a
+# la main en 31B0
+apres = 900
+debut_partie = 0xA2394:1 = 4 si 0xA2324:1 = 0
+en_jeu = 0xA2354:2 = 0x31B0 si 0xA2324:1 & 0x33 = 0x02
+en_vie = 0xA2354:2 = 0x31B0
+vies = 0xA2391:1 = 3 si 0xA2324:1 & 0x33 = 0x02
+# La mission, et sa copie dans la fiche de chaque joueur (1232D, 101FF). Limite : l'écran de préparation garde « MISSION 01 », un texte fixe.
+choix = mission | partie | 0xA233E:1 | Départ | Start | 0=mission 1/mission 1, 1=mission 2/mission 2, 2=mission 3/mission 3, 3=mission 4/mission 4, 4=mission 5/mission 5, 5=mission 6/mission 6, 6=mission 7/mission 7, 7=2e tour mission 1/loop 2 mission 1, 8=2e tour mission 2/loop 2 mission 2, 9=2e tour mission 3/loop 2 mission 3, 10=2e tour mission 4/loop 2 mission 4, 11=2e tour mission 5/loop 2 mission 5, 12=2e tour mission 6/loop 2 mission 6, 13=2e tour mission 7/loop 2 mission 7
+suite = mission | 0xA2390:1 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+suite = mission | 0xA23E4:1 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+# Le bit 6 de 0xA2374 : la protection que le jeu donne après chaque réapparition (1C495) ; tenu, plus aucun choc ne compte
+tenir = invulnerable | 0xA2374:1 = 0x50 si 0xA2354:2 = 0x31B0 | Invulnérable | Invulnerable
+
+[temps]
+# Les trames ralenties de « partie » (182 000 trames) : 1 212 à la vitesse d'origine, aucune avec un processeur deux fois plus rapide
+facteur_sans_ralentissements = 2
+
+[succes]
+evenement = mort | mort passe à 0x40
+evenement = mission_finie | mission monte
+# Le joueur 1 salue, le boss détruit : après la quatorzième mission, le numéro ne monte plus
+evenement = victoire | 0xA2354:2 = 0xCA6A
+succes = mission_1 | mission passe à 1 | Mission 1 finie | Mission 1 cleared
+succes = mission_2 | mission passe à 2 | Mission 2 finie | Mission 2 cleared
+succes = mission_3 | mission passe à 3 | Mission 3 finie | Mission 3 cleared
+succes = mission_4 | mission passe à 4 | Mission 4 finie | Mission 4 cleared
+succes = mission_5 | mission passe à 5 | Mission 5 finie | Mission 5 cleared
+succes = mission_6 | mission passe à 6 | Mission 6 finie | Mission 6 cleared
+succes = tour_1 | mission passe à 7 | Premier tour fini | First loop cleared
+succes = jeu_fini | victoire et mission = 13 | Les deux tours finis | Both loops cleared
+succes = sans_mort | mission passe à 7 et sans mort depuis partie | Un tour sans perdre un appareil | A loop without losing a craft
+succes = sans_egratignure | mission_finie et sans mort depuis niveau | Une mission sans perdre un appareil | A mission without losing a craft
+succes = score_100k | score atteint 100000 | 100 000 points | 100,000 points
+succes = score_300k | score atteint 300000 | 300 000 points | 300,000 points
+statistique = parties | compte partie | Parties commencées | Games started
+statistique = appareils_perdus | compte mort | Appareils perdus | Crafts lost
+statistique = missions_finies | compte mission_finie | Missions finies | Missions cleared
+statistique = meilleure_mission | plus grand mission | Meilleure mission atteinte | Best mission reached
+statistique = meilleur_score | plus grand score | Meilleur score | Best score
+
+[son]
+# Le jukebox (bonus). La liste est mesurée le 2027-01-01 (arcrecomp/irem/mesurer_sons.py) : à l'écran du crédit, sons de la démonstration
+# coupés, chaque commande 0x00 à 0xFF jouée seule, précédée de 0x20 (tout couper) et de 0x21. Les voix n'y sont pas :
+# le V30 les demande au microcontrôleur (port 0xC0), pas par une commande de son.
+# 0x19 à 0x1F bloquent le programme du son (des musiques qui n'existent pas). Les bruitages de moins de quatre notes sont laissés de côté.
+# Les noms viennent des commandes que le jeu envoie dans « partie », « demo » et « aleatoire ». Boucles : frontal/outils/mesurer_boucles.py.
+calme_dip = sons_demo=non
+calme_piece = 1000
+calme_pret = 1100
+arret = 0x20
+air = 0x01 | Titre | Title | 3.78
+air = 0x0F | Présentation | Introduction | 7.09
+musique = 0x0C | Préparation | Briefing | 0.51 + 6.37
+musique = 0x02 | Missions 1 et 8 | Missions 1 and 8 | 7.28 + 98.43
+musique = 0x05 | Missions 2 et 9 | Missions 2 and 9 | 6.90 + 92.11
+musique = 0x04 | Missions 3 et 10 | Missions 3 and 10 | 1.17 + 63.32
+musique = 0x03 | Missions 4 et 11 | Missions 4 and 11 | 2.14 + 103.26
+musique = 0x06 | Missions 5 et 12 | Missions 5 and 12 | 40.85 + 66.46
+musique = 0x07 | Missions 6 et 13 | Missions 6 and 13 | 95.86 + 48.11
+musique = 0x08 | Missions 7 et 14 | Missions 7 and 14 | 0.00 + 70.08
+musique = 0x09 | Boss | Boss | 1.90 + 84.59
+air = 0x10 | Mission finie | Mission cleared | 8.53
+air = 0x0A | Partie finie | Game over | 3.91
+air = 0x0E | Fin | Ending | 60.13
+musique = 0x0B | Inutilisée 1 | Unused 1 | 12.13 + 10.77
+air = 0x14 | Inutilisée 2 | Unused 2 | 4.87
+bruitage = 0x29 | Bruitage 1 | Sound effect 1
+bruitage = 0x2C | Bruitage 2 | Sound effect 2
+bruitage = 0x2D | Bruitage 3 | Sound effect 3
+bruitage = 0x2E | Bruitage 4 | Sound effect 4
+bruitage = 0x2F | Bruitage 5 | Sound effect 5
+bruitage = 0x31 | Bruitage 6 | Sound effect 6
+bruitage = 0x32 | Bruitage 7 | Sound effect 7
+bruitage = 0x33 | Bruitage 8 | Sound effect 8
+bruitage = 0x35 | Bruitage 9 | Sound effect 9
+bruitage = 0x3D | Bruitage 10 | Sound effect 10
+bruitage = 0x3E | Bruitage 11 | Sound effect 11
+bruitage = 0x3F | Bruitage 12 | Sound effect 12
+bruitage = 0x40 | Bruitage 13 | Sound effect 13
+bruitage = 0x41 | Bruitage 14 | Sound effect 14
+bruitage = 0x46 | Bruitage 15 | Sound effect 15
+bruitage = 0x48 | Bruitage 16 | Sound effect 16
+bruitage = 0x49 | Bruitage 17 | Sound effect 17
+bruitage = 0x4B | Bruitage 18 | Sound effect 18
+bruitage = 0x4D | Bruitage 19 | Sound effect 19
+bruitage = 0x50 | Bruitage 20 | Sound effect 20
+bruitage = 0x51 | Bruitage 21 | Sound effect 21
+bruitage = 0x52 | Bruitage 22 | Sound effect 22
+bruitage = 0x53 | Bruitage 23 | Sound effect 23
+bruitage = 0x56 | Bruitage 24 | Sound effect 24
+bruitage = 0x57 | Bruitage 25 | Sound effect 25
+bruitage = 0x58 | Bruitage 26 | Sound effect 26
+bruitage = 0x5A | Bruitage 27 | Sound effect 27
+bruitage = 0x5B | Bruitage 28 | Sound effect 28
+bruitage = 0x5C | Bruitage 29 | Sound effect 29
+bruitage = 0x5D | Bruitage 30 | Sound effect 30
+bruitage = 0x5E | Bruitage 31 | Sound effect 31
+bruitage = 0x60 | Bruitage 32 | Sound effect 32
+bruitage = 0x61 | Bruitage 33 | Sound effect 33
+bruitage = 0x6C | Bruitage 34 | Sound effect 34
+bruitage = 0x6D | Bruitage 35 | Sound effect 35
+bruitage = 0x6E | Bruitage 36 | Sound effect 36
+bruitage = 0x6F | Bruitage 37 | Sound effect 37
+bruitage = 0x70 | Bruitage 38 | Sound effect 38
+bruitage = 0x71 | Bruitage 39 | Sound effect 39
+bruitage = 0x72 | Bruitage 40 | Sound effect 40
+bruitage = 0x73 | Bruitage 41 | Sound effect 41
+bruitage = 0x74 | Bruitage 42 | Sound effect 42
+bruitage = 0x75 | Bruitage 43 | Sound effect 43
+bruitage = 0x76 | Bruitage 44 | Sound effect 44
+bruitage = 0x77 | Bruitage 45 | Sound effect 45
+bruitage = 0x78 | Bruitage 46 | Sound effect 46
+bruitage = 0x7A | Bruitage 47 | Sound effect 47
+bruitage = 0x7B | Bruitage 48 | Sound effect 48
+bruitage = 0x7C | Bruitage 49 | Sound effect 49
+bruitage = 0x7D | Bruitage 50 | Sound effect 50
+bruitage = 0x7E | Bruitage 51 | Sound effect 51
+bruitage = 0x7F | Bruitage 52 | Sound effect 52
+bruitage = 0x80 | Bruitage 53 | Sound effect 53
+bruitage = 0x88 | Bruitage 54 | Sound effect 54
+bruitage = 0x8C | Bruitage 55 | Sound effect 55
+bruitage = 0x8E | Bruitage 56 | Sound effect 56
+bruitage = 0x8F | Bruitage 57 | Sound effect 57

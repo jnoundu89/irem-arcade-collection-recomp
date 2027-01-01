@@ -274,6 +274,9 @@ def main(argv):
             env["SYNTHESE"] = os.environ.get("SYNTHESE", str(RACINE / "cartes" / "irem-m72" / "port" / "synthese.cpp"))
         return shell(["sh", str(NOYAU / "irem" / "banc" / "construire.sh"), sortie], env)
     if commande == "construire" and m92(jeu):
+        if (jeu / "jeu.toml").is_file() and not jeu_m92.executees_a_jour(jeu):
+            print(f"{nom} : executees_v33.txt n'est plus celui de build/couverture ; le refaire : arc executees {nom}", file=sys.stderr)
+            return 1
         for cpu in ("V33", "V35"):      # les formes de l'interpréteur de secours, tirées de nos tables
             formes = jeu / "build" / "formes" / f"nec_formes_{cpu}.inc"
             if not formes.is_file():

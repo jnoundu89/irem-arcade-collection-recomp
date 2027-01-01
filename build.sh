@@ -15,11 +15,11 @@ linux | windows) BUILD="$TARGET" ;;
 all) BUILD=tout ;;
 *) fail "unknown target: $TARGET (linux, windows or all)" ;;
 esac
-GAMES="imgfight nspirit bchopper loht xmultiplm72 dbreed hharry"
-# The ROM file of a game: X Multiply is in the merged set of its parent
-zip_of() { case "$1" in xmultiplm72) echo xmultipl.zip ;; *) echo "$1.zip" ;; esac; }
+GAMES="imgfight nspirit bchopper loht xmultiplm72 dbreed hharry airduelm72 inthunt"
+# The ROM file of a game: X Multiply and Air Duel are in the merged set of their parent
+zip_of() { case "$1" in xmultiplm72) echo xmultipl.zip ;; airduelm72) echo airduel.zip ;; *) echo "$1.zip" ;; esac; }
 for set in $GAMES; do
-	[ -f "$ROMS/$(zip_of "$set")" ] || fail "$(zip_of "$set") isn't in $ROMS (the build needs all seven games, see ROMS.md)"
+	[ -f "$ROMS/$(zip_of "$set")" ] || fail "$(zip_of "$set") isn't in $ROMS (the build needs all nine games, see ROMS.md)"
 done
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || fail "Python 3.11 or newer is needed"
 command -v curl > /dev/null || fail "curl is needed"
@@ -39,11 +39,18 @@ $CONTENEUR image inspect "$CONTENEUR_IMAGE" > /dev/null 2>&1 || {
 export ARCRECOMP_NOYAU="$ROOT/arcrecomp"
 for set in $GAMES; do
 	echo "== Translating $set"
-	if [ -f "$ROOT/jeux/$set/jeu.toml" ]; then
-		python3 -I "$ROOT/arcrecomp/arc.py" traduire "$ROOT/jeux/$set" "$ROMS/$(zip_of "$set")" --sortie build/generated
-	else
-		(cd "$ROOT/jeux/$set" && python3 -I tools/recompile.py "$ROMS/$(zip_of "$set")" --sortie build/generated)
-	fi
+	game="$ROOT/jeux/$set"
+	case "$set" in
+	inthunt)        # M92 hardware: a V33, and a V35 for the sound, whose program is encoded
+		[ -f "$game/build/v35_dechiffrement.bin" ] || python3 -I "$ROOT/arcrecomp/arc.py" table "$game"
+		python3 -I "$ROOT/arcrecomp/arc.py" traduire "$game" "$ROMS/$(zip_of "$set")"
+		python3 -I "$ROOT/arcrecomp/arc.py" traduire "$game" "$ROMS/$(zip_of "$set")" --v35
+		mkdir -p "$game/build/formes"
+		for cpu in V33 V35; do
+			(cd "$ARCRECOMP_NOYAU" && python3 -m v30.interprete --cpu $cpu "$game/build/formes/nec_formes_$cpu.inc")
+		done ;;
+	*) python3 -I "$ROOT/arcrecomp/arc.py" traduire "$game" "$ROMS/$(zip_of "$set")" --sortie build/generated ;;
+	esac
 done
 
 echo "== Compiling"

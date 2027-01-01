@@ -105,7 +105,7 @@ The files each game needs, as MAME 0.289 names them. Only the size and the CRC32
 | `tom_m24.ic24` | 65,536 | `f01fe899` |
 | `tom_m44.ic44` | 65,536 | `3ed51d1f` |
 
-## X Multiply (Japan, M72 hardware): `xmultiplm72.zip`
+## X Multiply (Japan, M72 hardware): `xmultipl.zip`, merged set
 
 | File | Size | CRC32 |
 |---|---:|---|
@@ -167,3 +167,46 @@ The files each game needs, as MAME 0.289 names them. Only the size and the CRC32
 | `gen=m81=_a2.ic51` | 131,072 | `b5b163b0` |
 | `gen=m81=_a3.ic52` | 131,072 | `8ef566a1` |
 | `gen=m81=_a-v0-0.ic11` | 131,072 | `faaacaff` |
+
+## Air Duel (World, M72 hardware): `airduel.zip`, merged set
+
+| File | Size | CRC32 |
+|---|---:|---|
+| `ad_c-h0-c.ic40` | 131,072 | `6467ed0f` |
+| `ad_c-l0-c.ic37` | 131,072 | `b90c4ffd` |
+| `ad_c-h3-.ic43` | 131,072 | `9f7cfca3` |
+| `ad_c-l3-.ic34` | 131,072 | `9dd343f7` |
+| `ad_c-pr-c.ic1` | 4,096 | `8785e4e2` |
+| `ad-00.ic53` | 131,072 | `2f0d599b` |
+| `ad-10.ic51` | 131,072 | `9865856b` |
+| `ad-20.ic49` | 131,072 | `d392aef2` |
+| `ad-30.ic47` | 131,072 | `923240c3` |
+| `ad-a0.ic21` | 131,072 | `ce134b47` |
+| `ad-a1.ic22` | 131,072 | `097fd853` |
+| `ad-a2.ic20` | 131,072 | `6a94c1b9` |
+| `ad-a3.ic23` | 131,072 | `6637c349` |
+| `ad-b0.ic26` | 131,072 | `ce134b47` |
+| `ad-b1.ic27` | 131,072 | `097fd853` |
+| `ad-b2.ic25` | 131,072 | `6a94c1b9` |
+| `ad-b3.ic24` | 131,072 | `6637c349` |
+| `ad-v0.ic44` | 131,072 | `339f474d` |
+
+## In the Hunt (World): `inthunt.zip`
+
+| File | Size | CRC32 |
+|---|---:|---|
+| `ith_-h0-d.ic28` | 262,144 | `52f8e7a6` |
+| `ith_-l0-d.ic39` | 262,144 | `5db79eb7` |
+| `ith_-h1-b.ic38` | 131,072 | `fc2899df` |
+| `ith_-l1-b.ic27` | 131,072 | `955a605a` |
+| `ith_-sh0-.ic30` | 65,536 | `209c8b7f` |
+| `ith_-sl0-.ic31` | 65,536 | `18472d65` |
+| `ith_-c0-.ic26` | 524,288 | `4c1818cf` |
+| `ith_-c1-.ic25` | 524,288 | `91145bae` |
+| `ith_-c2-.ic24` | 524,288 | `fc03fe3b` |
+| `ith_-c3-.ic23` | 524,288 | `ee156a0a` |
+| `ith_-000-.ic34` | 1,048,576 | `a019766e` |
+| `ith_-010-.ic35` | 1,048,576 | `3fca3073` |
+| `ith_-020-.ic36` | 1,048,576 | `20d1b28b` |
+| `ith_-030-.ic37` | 1,048,576 | `90b6fd4b` |
+| `ith_-da-.ic9` | 524,288 | `318ee71a` |

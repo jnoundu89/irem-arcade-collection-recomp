@@ -47,7 +47,7 @@ int ecran_lisse_interligne(int taille);
 /* (refonte du menu) Une image ARGB8888 (l × h ; alpha 0 transparent) dans le rectangle d, ou sa partie 'source' (NULL :
  * toute) ; lissée ou nette ; à la luminosité lum/255. 'fente' (0 à ECRAN_FENTES - 1) : la
  * texture gardée pour cet usage. */
-#define ECRAN_FENTES 40
+#define ECRAN_FENTES 72
 void ecran_image(int fente, SDL_Rect d, const SDL_Rect *source, const uint32_t *pixels, int l, int h, int lisse,
 	int lum);
 /* La même, mise dans sa texture sans être dessinée (pour ecran_triangles) */

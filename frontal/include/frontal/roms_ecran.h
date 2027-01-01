@@ -13,7 +13,7 @@
 #include <SDL.h>
 #include <stddef.h>
 
-#define ROMS_JEUX_MAX 8
+#define ROMS_JEUX_MAX 16
 
 typedef struct roms_jeu {
 	const char *nom, *cle;              /* « R-Type II », « rtype2 » (le zip : rtype2.zip) */

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- New games: Air Duel (World, M72 hardware) and In the Hunt (World, M92 hardware), with training, achievements, statistics and a jukebox.
+- In the Hunt runs at 60 frames per second, the other games at 55: the screen's refresh rate is chosen for each game.
+
 ## 1.1.0
 
 - New games: X Multiply (Japan, M72 hardware), Dragon Breed and Hammerin' Harry (World, M81 hardware), with training, achievements, statistics and a jukebox.

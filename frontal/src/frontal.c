@@ -219,9 +219,9 @@ static int boutons_collection;                 /* (la collection) le plus de bou
 static char cles_boutons_collection[8 * FICHE_BOUTONS * 26];   /* (la collection) « clé clé... », chacune après une espace */
 static int changer_vers = -1;                  /* (la collection) le jeu à ouvrir en quittant celui-ci */
 static int choix_au_lancement;                 /* (la collection) ouvrir sur le choix du jeu */
-static const char *noms_jeux[8], *cles_jeux[8];
-static int roms_absentes[8];                   /* (la collection) 1 : les ROM du jeu n'ont pas été trouvées */
-static char dossiers_jeux[8][1024];
+static const char *noms_jeux[VITRINES_MAX], *cles_jeux[VITRINES_MAX];
+static int roms_absentes[VITRINES_MAX];                   /* (la collection) 1 : les ROM du jeu n'ont pas été trouvées */
+static char dossiers_jeux[VITRINES_MAX][1024];
 static uint64_t trames_ouverture;              /* etat.trames à l'ouverture du jeu (la borne a-t-elle tourné ?) */
 
 
@@ -2334,7 +2334,7 @@ static int preparer_jeu(int rang)
 
 /* ---- les ROM : les trouver, ou les demander (roms_ecran.h) ---- */
 
-static roms_jeu roms_jeux[8];
+static roms_jeu roms_jeux[VITRINES_MAX];
 static const char *nom_fenetre;
 static int fenetre_ouverte;
 
@@ -2410,7 +2410,7 @@ static const roms_outils OUTILS_ROMS = { roms_essayer, roms_retenir, roms_essai,
 /* Le chemin des ROM du jeu k dans ses réglages (vide s'il n'en a pas) */
 static const char *regle_roms(int k)
 {
-	static char regles[8][1024];
+	static char regles[VITRINES_MAX][1024];
 	char commun[1024], borne[1024];
 	regles[k][0] = 0;
 	if (options.roms)
@@ -2441,10 +2441,10 @@ static int chercher_roms(int k)
  * Rend 0, 1 (erreur) ou -1 (le joueur quitte) ; *rang : le jeu chargé. */
 static int charger_roms(int *rang)
 {
-	const int n = collection ? (collection->n < 8 ? collection->n : 8) : 1;
+	const int n = collection ? (collection->n < VITRINES_MAX ? collection->n : VITRINES_MAX) : 1;
 	if (!chercher_roms(*rang))
 	{
-		const char *regles[8];
+		const char *regles[VITRINES_MAX];
 		fprintf(stderr, "ROM : %s : %s\n", roms_jeux[*rang].nom, roms_jeux[*rang].erreur[0] ? roms_jeux[*rang].erreur
 			: TX("introuvables", "not found"));
 		/* (un essai ou une mesure sans personne devant : une erreur, comme avant) */
@@ -2717,7 +2717,7 @@ static int jeu_au_lancement(const frontal_collection *col, int premier, int enfa
 {
 	char erreur[1024];
 	/* les noms et les clés des jeux (des chaînes de leurs descriptions : elles restent quand la machine change) */
-	for (int k = 0; k < col->n && k < 8; k++)
+	for (int k = 0; k < col->n && k < VITRINES_MAX; k++)
 	{
 		col->choisir(k);
 		noms_jeux[k] = col->jeux[k].machine->nom;
@@ -2753,7 +2753,7 @@ static int jeu_au_lancement(const frontal_collection *col, int premier, int enfa
 			chemins_collection(cles_jeux[0], commun, sizeof(commun), borne, sizeof(borne));
 			if (reglages_lire_portee(&r, commun, REGLAGES_COMMUNS) == 0)
 			{
-				for (int k = 0; k < col->n && k < 8; k++)
+				for (int k = 0; k < col->n && k < VITRINES_MAX; k++)
 					if (!strcmp(r.jeu, cles_jeux[k]))
 						rang = k;
 			}
@@ -2772,13 +2772,13 @@ static int jeu_au_lancement(const frontal_collection *col, int premier, int enfa
 	{
 		/* les jeux dont les ROM manquent (le menu le dit) ; au choix du lancement, si le jeu joué en dernier ne les a plus :
 		 * un autre */
-		for (int k = 0; k < col->n && k < 8; k++)
+		for (int k = 0; k < col->n && k < VITRINES_MAX; k++)
 			chercher_roms(k);
-		for (int k = 0; k < col->n && k < 8 && choix_au_lancement && roms_absentes[rang]; k++)
+		for (int k = 0; k < col->n && k < VITRINES_MAX && choix_au_lancement && roms_absentes[rang]; k++)
 			if (!roms_absentes[k])
 				rang = k;
 	}
-	for (int k = 0; k < col->n && k < 8; k++)
+	for (int k = 0; k < col->n && k < VITRINES_MAX; k++)
 		dossier_jeu(k, dossiers_jeux[k], sizeof(dossiers_jeux[k]));
 	return rang;
 }
@@ -3058,7 +3058,7 @@ static int changer_de_jeu(void)
 	const int ouvert = ouvrir_jeu(vers);
 	if (ouvert != 0)
 		return ouvert > 0 ? 1 : -1;     /* (-1 : le joueur quitte depuis l'écran des ROM) */
-	for (int k = 0; k < collection->n && k < 8; k++)
+	for (int k = 0; k < collection->n && k < VITRINES_MAX; k++)
 		if (roms_jeux[k].present)
 			vitrine_retenter(k, roms_jeux[k].chemin);
 	installer_jeu();

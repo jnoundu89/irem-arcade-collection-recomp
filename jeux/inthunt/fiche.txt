@@ -1,0 +1,221 @@
+# Fiche d'In the Hunt pour le frontal d'ArcRecomp. Des données seulement : aucun octet de ROM. Format : frontal/include/frontal/fiche.h.
+# Les adresses sont celles du bus du V33 (la RAM est en 0xE0000), relevées le 2027-01-01 dans le programme et dans notre rejeu.
+# Le bloc du joueur 1 est en 0xE0100, celui du joueur 2 en 0xE0140 ; leurs sous-marins en 0xE0A00 et 0xE0A80.
+
+[jeu]
+nom = In the Hunt
+annee = 1993
+editeur = Irem
+
+[boutons]
+bouton1 = tir | Torpille | Torpedo
+bouton2 = missile | Missile et grenade | Missile and depth charge
+# 0xE0264 : bits 0 et 1 le sous-marin est entier, bits 2 et 3 le joueur est dans la partie ; 0xE028C, bit 0 : la démonstration
+pause_depart = 0xE0264:1 & 4 = 4 si 0xE028C:1 & 1 = 0
+pause_depart2 = 0xE0264:1 & 8 = 8 si 0xE028C:1 & 1 = 0
+
+[lieu]
+# La mission, comptée à partir de 0
+niveau = 0xE0084:1 + 1
+
+[infos]
+# 0xE0266 : un bit par joueur, de Départ à GAME OVER. 0xE0084 : la mission (0 à 5), 6 quand la base est détruite, 10 pendant la fin
+partie = 0xE0266:1 dans 1-3 si 0xE028C:1 & 1 = 0 et 0xE0084:1 dans 0-6
+# Le score du joueur 1 est dans une des douze cases du tableau, que le jeu suit par un pointeur
+score = 0xE0000[0xE0254]:4 bcd
+vies = 0xE0118:1
+# Le nombre à droite du score : les ennemis détruits
+detruits = 0xE0120:2
+torpille = 0xE0110:1
+torpille_force = 0xE0112:1
+missile = 0xE0114:1
+
+[scores]
+# Douze cases de 16 octets (score en BCD, ennemis détruits, mission, trois lettres), les dix du classement et celles des deux joueurs,
+# puis les douze pointeurs qui les classent ; écrites au VBLANK 579
+debut = 0xE0180
+taille = 216
+trame = 585
+
+[entrainement]
+# 0xE0080 : ce que fait le jeu (une adresse du programme). 0x2282 : le fondu entre Départ et la première mission, après laquelle le jeu
+# lit le numéro de la mission (00A81). Il y repasse avant chaque mission : seule la première compte
+apres = 600
+debut_partie = 0xE0080:2 = 0x2282 si 0xE0084:2 = 0
+# La routine du sous-marin : 0x7BE5 il revient, 0x7C3B en jeu, 0x7EB1 il explose, 0x7A6A hors de la partie
+en_jeu = 0xE0A00:2 = 0x7C3B si 0xE028C:1 & 1 = 0
+en_vie = 0xE0A00:2 = 0x7C3B
+choix = niveau | partie | 0xE0084:2 | Départ | Start | 0=mission 1/stage 1, 1=mission 2/stage 2, 2=mission 3/stage 3, 3=mission 4/stage 4, 4=mission 5/stage 5, 5=mission 6/stage 6
+# Les armes (B7802) : la torpille, son genre en 0xE0110 et sa force (1 à 3) en 0xE0112 ; le missile, de même en 0xE0114 et 0xE0116
+choix = torpille | en_jeu | 0xE0110:4 | Torpille | Torpedo | 0x10002=lourde 1/heavy 1, 0x30002=lourde 3/heavy 3, 0x10004=à ondes 1/sonic 1, 0x30004=à ondes 3/sonic 3, 0x10006=à éclats 1/cluster 1, 0x30006=à éclats 3/cluster 3
+choix = missile | en_jeu | 0xE0114:4 | Missile | Missile | 0x10002=droit 1/straight 1, 0x30002=droit 3/straight 3, 0x10004=ballon 1/balloon 1, 0x30004=ballon 3/balloon 3
+# Le sous-marin a des points de vie (+26), 1 en jeu, dont chaque coup retire la force de ce qui le touche (0D25F)
+tenir = invulnerable | 0xE0A26:2 = 0x7000 si 0xE0A00:2 = 0x7C3B | Invulnérable | Invulnerable
+avec = invulnerable | 0xE0AA6:2 = 0x7000 si 0xE0A80:2 = 0x7C3B
+vies = 0xE0118:1 = 3 si 0xE0A00:2 = 0x7C3B
+avec = vies | 0xE0158:1 = 3 si 0xE0A80:2 = 0x7C3B
+
+[equiper]
+si = 0xE0A00:2 = 0x7C3B si 0xE028C:1 & 1 = 0
+torpille_force = 0xE0112:2 = 3
+missile_force = 0xE0116:2 = 3
+torpille = 0xE0110:2 | 2, 4, 6
+missile = 0xE0114:2 | 2, 4
+
+[succes]
+evenement = mort | 0xE0A00:2 = 0x7EB1
+evenement = continuation | 0xE0A00:2 = 0x7A6A
+evenement = niveau_franchi | niveau monte
+succes = mission_1 | niveau passe à 2 | Mission 1 accomplie | Stage 1 cleared
+succes = mission_2 | niveau passe à 3 | Mission 2 accomplie | Stage 2 cleared
+succes = mission_3 | niveau passe à 4 | Mission 3 accomplie | Stage 3 cleared
+succes = mission_4 | niveau passe à 5 | Mission 4 accomplie | Stage 4 cleared
+succes = mission_5 | niveau passe à 6 | Mission 5 accomplie | Stage 5 cleared
+succes = jeu_fini | niveau passe à 7 | La base détruite : le jeu terminé | Enemy base destroyed: game completed
+succes = sans_continuer | niveau passe à 7 et sans continuation depuis partie | Sans continuer | No continues
+succes = sans_egratignure | niveau_franchi et sans mort depuis niveau | Une mission sans perdre un sous-marin | A stage without losing a submarine
+succes = torpille_lourde | torpille passe à 2 | La torpille lourde | The heavy torpedo
+succes = torpille_ondes | torpille passe à 4 | La torpille à ondes | The sonic torpedo
+succes = torpille_eclats | torpille passe à 6 | La torpille à éclats | The cluster torpedo
+succes = torpille_max | torpille_force passe à 3 | La torpille au plus fort | Full torpedo power
+succes = detruits_100 | detruits atteint 100 | 100 ennemis détruits | 100 enemies destroyed
+succes = score_100k | score atteint 100000 | 100 000 points | 100,000 points
+succes = score_300k | score atteint 300000 | 300 000 points | 300,000 points
+succes = score_500k | score atteint 500000 | 500 000 points | 500,000 points
+statistique = parties | compte partie | Parties commencées | Games started
+statistique = vies_perdues | compte mort | Sous-marins perdus | Submarines lost
+statistique = niveaux_franchis | compte niveau_franchi | Missions accomplies | Stages cleared
+statistique = meilleur_niveau | plus grand niveau | Meilleure mission | Best stage reached
+statistique = meilleur_score | plus grand score | Meilleur score | Best score
+
+[son]
+# Le jukebox, mesuré dans le lieu calme (--son-commandes) : 0x01 à 0x18 des musiques, 0x0E et 0x2D à 0x98 des bruitages. Les boucles
+# viennent de la suite des notes (--journal-son), égale à elle-même d'un tour à l'autre pendant quatre minutes. Les noms viennent du
+# moment où le jeu les envoie (la partie complète, la démo, la fin de partie) ; 0x15 à 0x18 n'ont jamais été envoyées.
+calme_dip = sons_demo=non
+calme_piece = 500
+calme_pret = 560
+# « Tout arrêter » : ce que le jeu envoie entre deux missions
+arret = 0x20
+musique = 0x03 | Mission 1 | Stage 1 | 0.00 + 63.16
+musique = 0x02 | Mission 2 | Stage 2 | 0.00 + 46.54
+musique = 0x09 | Mission 3 | Stage 3 | 6.02 + 46.91
+musique = 0x05 | Mission 4, début | Stage 4, start | 6.62 + 6.71
+musique = 0x07 | Mission 4 | Stage 4 | 3.28 + 71.82
+musique = 0x04 | Mission 5 | Stage 5 | 0.00 + 63.97
+musique = 0x08 | Mission 6 | Stage 6 | 27.02 + 56.46
+musique = 0x11 | Boss | Boss | 0.00 + 52.96
+musique = 0x12 | Fin du jeu | Ending | 0.87 + 41.13
+musique = 0x0D | Records | High scores | 0.00 + 68.56
+musique = 0x15 | Musique inédite 1 | Unused music 1 | 9.93 + 44.29
+musique = 0x17 | Musique inédite 2 | Unused music 2 | 7.52 + 59.99
+air = 0x01 | Titre | Title | 17.99
+air = 0x0A | Mission accomplie | Stage cleared | 7.71
+air = 0x13 | Plus de temps | Time over | 4.32
+air = 0x14 | Fin de partie | Game over | 5.98
+air = 0x16 | Air inédit 1 | Unused jingle 1 | 6.60
+air = 0x18 | Air inédit 2 | Unused jingle 2 | 4.78
+bruitage = 0x2E | Crédit | Credit
+bruitage = 0x48 | Sous-marin perdu | Submarine lost
+bruitage = 0x3D | Torpille | Torpedo
+bruitage = 0x34 | Torpille à ondes | Sonic torpedo
+bruitage = 0x39 | Torpille à éclats | Cluster torpedo
+bruitage = 0x35 | Missile | Missile
+bruitage = 0x38 | Missile ballon | Balloon missile
+bruitage = 0x2D | Son 1 | Sound 1
+bruitage = 0x2F | Son 2 | Sound 2
+bruitage = 0x30 | Son 3 | Sound 3
+bruitage = 0x31 | Son 4 | Sound 4
+bruitage = 0x32 | Son 5 | Sound 5
+bruitage = 0x33 | Son 6 | Sound 6
+bruitage = 0x37 | Son 7 | Sound 7
+bruitage = 0x3A | Son 8 | Sound 8
+bruitage = 0x3B | Son 9 | Sound 9
+bruitage = 0x3C | Son 10 | Sound 10
+bruitage = 0x3E | Son 11 | Sound 11
+bruitage = 0x3F | Son 12 | Sound 12
+bruitage = 0x40 | Son 13 | Sound 13
+bruitage = 0x41 | Son 14 | Sound 14
+bruitage = 0x42 | Son 15 | Sound 15
+bruitage = 0x43 | Son 16 | Sound 16
+bruitage = 0x45 | Son 17 | Sound 17
+bruitage = 0x46 | Son 18 | Sound 18
+bruitage = 0x47 | Son 19 | Sound 19
+bruitage = 0x49 | Son 20 | Sound 20
+bruitage = 0x4A | Son 21 | Sound 21
+bruitage = 0x4C | Son 22 | Sound 22
+bruitage = 0x4D | Son 23 | Sound 23
+bruitage = 0x4E | Son 24 | Sound 24
+bruitage = 0x4F | Son 25 | Sound 25
+bruitage = 0x50 | Son 26 | Sound 26
+bruitage = 0x51 | Son 27 | Sound 27
+bruitage = 0x53 | Son 28 | Sound 28
+bruitage = 0x54 | Son 29 | Sound 29
+bruitage = 0x55 | Son 30 | Sound 30
+bruitage = 0x57 | Son 31 | Sound 31
+bruitage = 0x58 | Son 32 | Sound 32
+bruitage = 0x59 | Son 33 | Sound 33
+bruitage = 0x5A | Son 34 | Sound 34
+bruitage = 0x5B | Son 35 | Sound 35
+bruitage = 0x5C | Son 36 | Sound 36
+bruitage = 0x5D | Son 37 | Sound 37
+bruitage = 0x5E | Son 38 | Sound 38
+bruitage = 0x5F | Son 39 | Sound 39
+bruitage = 0x61 | Son 40 | Sound 40
+bruitage = 0x62 | Son 41 | Sound 41
+bruitage = 0x63 | Son 42 | Sound 42
+bruitage = 0x64 | Son 43 | Sound 43
+bruitage = 0x65 | Son 44 | Sound 44
+bruitage = 0x66 | Son 45 | Sound 45
+bruitage = 0x67 | Son 46 | Sound 46
+bruitage = 0x69 | Son 47 | Sound 47
+bruitage = 0x6B | Son 48 | Sound 48
+bruitage = 0x6C | Son 49 | Sound 49
+bruitage = 0x6D | Son 50 | Sound 50
+bruitage = 0x6E | Son 51 | Sound 51
+bruitage = 0x6F | Son 52 | Sound 52
+bruitage = 0x70 | Son 53 | Sound 53
+bruitage = 0x71 | Son 54 | Sound 54
+bruitage = 0x72 | Son 55 | Sound 55
+bruitage = 0x73 | Son 56 | Sound 56
+bruitage = 0x74 | Son 57 | Sound 57
+bruitage = 0x75 | Son 58 | Sound 58
+bruitage = 0x76 | Son 59 | Sound 59
+bruitage = 0x77 | Son 60 | Sound 60
+bruitage = 0x78 | Son 61 | Sound 61
+bruitage = 0x79 | Son 62 | Sound 62
+bruitage = 0x7A | Son 63 | Sound 63
+bruitage = 0x7B | Son 64 | Sound 64
+bruitage = 0x7C | Son 65 | Sound 65
+bruitage = 0x7D | Son 66 | Sound 66
+bruitage = 0x7E | Son 67 | Sound 67
+bruitage = 0x7F | Son 68 | Sound 68
+bruitage = 0x80 | Son 69 | Sound 69
+bruitage = 0x81 | Son 70 | Sound 70
+bruitage = 0x82 | Son 71 | Sound 71
+bruitage = 0x83 | Son 72 | Sound 72
+bruitage = 0x89 | Son 73 | Sound 73
+bruitage = 0x8A | Son 74 | Sound 74
+bruitage = 0x8B | Son 75 | Sound 75
+bruitage = 0x8C | Son 76 | Sound 76
+bruitage = 0x8D | Son 77 | Sound 77
+bruitage = 0x8E | Son 78 | Sound 78
+bruitage = 0x8F | Son 79 | Sound 79
+bruitage = 0x90 | Son 80 | Sound 80
+bruitage = 0x91 | Son 81 | Sound 81
+bruitage = 0x92 | Son 82 | Sound 82
+bruitage = 0x93 | Son 83 | Sound 83
+bruitage = 0x94 | Son 84 | Sound 84
+bruitage = 0x95 | Son 85 | Sound 85
+bruitage = 0x96 | Son 86 | Sound 86
+bruitage = 0x98 | Son 87 | Sound 87
+
+[vitrine]
+accent = 0xE84A20
+logo = 1500 | 20, 32, 280, 122
+demo = 5420, 1500
+
+[apercus]
+piece = 1000
+depart = 1160
+apres = 700

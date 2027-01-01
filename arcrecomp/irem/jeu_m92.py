@@ -52,12 +52,12 @@ IREM_CPU = "https://raw.githubusercontent.com/mamedev/mame/mame0289/src/mame/ire
 
 # ---- les modules du noyau ----
 
-def _executees(dossier, fichier):
+def _executees(dossier, fichier, versionne=False):
     """Les adresses du V33 exécutées dans les scénarios : build/couverture (m92ref --couverture), ou à défaut le fichier versionné
     qui les résume (une ligne par suite : l'adresse de la première instruction, puis l'écart jusqu'à chaque suivante)."""
     couverture = dossier / "build" / "couverture"
     adresses = set()
-    if not couverture.is_dir():
+    if versionne or not couverture.is_dir():
         for ligne in (dossier / fichier).read_text(encoding="utf-8").splitlines():
             if ligne.startswith("#"):
                 continue
@@ -338,6 +338,15 @@ def table_v35(jeu, source=None):
     sortie.write_bytes(table)
     print(f"{sortie} : 256 octets (ne jamais le mettre dans git)")
     return 0
+
+
+def executees_a_jour(jeu):
+    """Le fichier versionné dit-il la même chose que build/couverture ? Périmé, l'atelier ne le voit pas (il lit la couverture), mais une
+    copie neuve ne traduit plus le jeu (In the Hunt, 2027-01-01)."""
+    j, d = lire(jeu)
+    fichier = d["v30"].get("executees")
+    return not fichier or ((j.dossier / fichier).is_file() and
+                           _executees(j.dossier, fichier) in (None, _executees(j.dossier, fichier, versionne=True)))
 
 
 def ecrire_executees(jeu):

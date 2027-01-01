@@ -11,7 +11,7 @@ Everything that isn't listed here is Copyright (c) 2026 Mudora, GPL-3.0 (LICENSE
 
 The arcade cabinets of the game selection screen (`collections/irem-collection/bornes/`, the same as in R-Type Collection Recompiled) were generated with PixelLab (https://www.pixellab.ai/) from our own sketch. Nothing from the games was used to make them: the logos and demos shown on them come from your ROMs while the program runs. PixelLab's terms let anyone use and share these images, except to train other models.
 
-The YM2151 sound chip, the Z80, the i8751 microcontroller and the arcade board are our own code. Their behavior was studied in MAME and in ymfm (Aaron Giles), and is checked against them. No code of theirs is copied.
+The YM2151 sound chip, the Z80, the i8751 microcontroller and the arcade boards are our own code. Their behavior was studied in MAME and in ymfm (Aaron Giles), and is checked against them. No code of theirs is copied.
 
 ## In the translator (`arcrecomp/`)
 

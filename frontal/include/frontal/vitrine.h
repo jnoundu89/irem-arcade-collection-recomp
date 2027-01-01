@@ -24,7 +24,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define VITRINES_MAX 8
+#define VITRINES_MAX 16
 enum { VITRINE_DEPLACER, VITRINE_VALIDER, VITRINE_REVENIR, VITRINE_PIECE, VITRINE_SONS };
 
 /* Un jeu, pour vitrines_brancher (les textes restent à l'appelant) */

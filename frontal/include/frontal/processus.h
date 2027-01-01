@@ -12,7 +12,7 @@
 
 /* Des places pour plusieurs enfants à la fois (2026-12-22 : les vitrines de tous les jeux calculées ensemble avant le
  * menu) ; un seul enfant par place. La place 0 est celle de l'API d'avant (les aperçus, une vitrine en jouant). */
-#define PROCESSUS_PLACES 9
+#define PROCESSUS_PLACES 17
 
 /* Lance l'exécutable courant avec ces arguments (args[0] est ignoré, terminé par NULL) ; « --parent PID » est ajouté.
  * Rend 0, ou -1. Un seul enfant à la fois. */
